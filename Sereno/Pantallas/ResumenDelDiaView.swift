@@ -9,8 +9,9 @@ struct ResumenDelDiaView: View {
     @Query private var actividades: [Actividad]
 
     var body: some View {
-        let listas = Momento.allCases.map { ($0, Lista(actividades, momento: $0, dia: dia).todas) }
-        let todas = listas.flatMap(\.1)
+        // Lo de «3 veces por semana» que hoy no se hizo no faltó: queda para otro día.
+        let listas = Lista.delDia(actividades.filter { $0.porSemana == nil || $0.cuenta(dia) > 0 }, dia)
+        let todas = listas.flatMap(\.actividades)
         let hechas = todas.count { $0.hecha(dia) }
 
         ScrollView {
@@ -23,9 +24,9 @@ struct ResumenDelDiaView: View {
                         .texto(15)
                         .foregroundStyle(Tema.secundario)
                 }
-                ForEach(listas.filter { !$0.1.isEmpty }, id: \.0) { momento, lista in
+                ForEach(listas, id: \.titulo) { titulo, lista in
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(momento.nombre)
+                        Text(titulo)
                             .texto(13, .semibold)
                             .foregroundStyle(Tema.secundario)
                             .accessibilityAddTraits(.isHeader)
@@ -58,7 +59,8 @@ struct ResumenDelDiaView: View {
 
     private func ficha(_ actividad: Actividad) -> some View {
         let hecha = actividad.hecha(dia)
-        return Text(actividad.nombre)
+        let cuenta = actividad.cuenta(dia), meta = actividad.meta(dia)
+        return Text(meta > 1 && !hecha ? "\(actividad.nombre)  \(cuenta)/\(meta)" : actividad.nombre)
             .texto(15, .medium)
             .padding(.horizontal, 16)
             .frame(minHeight: 40)

@@ -3,13 +3,13 @@ import SwiftUI
 
 /// Lo que se puede hacer con una actividad sin entrar a ella.
 enum Gestion: Identifiable, Hashable {
-    case editar(UUID), eliminar(UUID), pausar(UUID)
+    case editar(UUID), ordenar(UUID), eliminar(UUID), pausar(UUID)
 
     var id: Self { self }
 
     var actividad: UUID {
         switch self {
-        case .editar(let id), .eliminar(let id), .pausar(let id): id
+        case .editar(let id), .ordenar(let id), .eliminar(let id), .pausar(let id): id
         }
     }
 }
@@ -27,6 +27,8 @@ extension View {
             .contextMenu {
                 Section(titulo) {
                     Button("Editar", systemImage: "pencil") { gestionar(.editar(actividad.id)) }
+                    // Lo de «Solo por hoy» va siempre después de los hábitos.
+                    if actividad.esHabito { Button("Ordenar", systemImage: "arrow.up.arrow.down") { gestionar(.ordenar(actividad.id)) } }
                     Button("Eliminar", systemImage: "trash", role: .destructive) { gestionar(.eliminar(actividad.id)) }
                 }
             }
@@ -70,6 +72,8 @@ private struct HojasDeGestion: ViewModifier {
                 cambiar: actividad, ancla: actividades.first { $0.id == actividad.despuesDe }, hoy: hoy,
                 alQuitar: { cerrar(y: .eliminar(id)) }, alPreferirPausa: { cerrar(y: .pausar(id)) }
             )
+        case .ordenar:
+            OrdenarView(hoy: hoy, momento: actividad.todoElDia ? nil : actividad.momento)
         case .eliminar:
             QuitarView(
                 actividad: actividad, hoy: hoy,

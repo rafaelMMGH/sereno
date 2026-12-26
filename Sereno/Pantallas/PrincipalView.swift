@@ -15,7 +15,7 @@ enum Pestana: Int, CaseIterable {
 
 /// Lo que se abre encima de todo.
 enum Encima: Identifiable {
-    case nueva, elegir, ayer, resumen, avisos
+    case nueva, elegir, ayer, resumen, avisos, datos
 
     var id: Self { self }
 }
@@ -95,12 +95,14 @@ struct PrincipalView: View {
                         momento = $0
                         self.encima = nil
                     }
-                case .ayer: AyerView(dia: hoy.sumando(-1))
+                case .ayer: AyerView(ayer: hoy.sumando(-1))
                 case .resumen: ResumenDelDiaView(dia: hoy)
                 case .avisos: AvisosView(hoy: hoy)
+                case .datos: TusDatosView(hoy: hoy)
                 }
             }
-            .nace(de: encima, en: espacio)
+            // Los avisos y los datos salen del mismo botón.
+            .nace(de: encima == .datos ? .avisos : encima, en: espacio)
         }
         .onChange(of: momento) { aviso = nil }
         .task(id: aviso) {
@@ -162,7 +164,7 @@ struct PrincipalView: View {
     @ToolbarContentBuilder
     private var barraDeHoy: some ToolbarContent {
         tituloAlInicio(.hoy, paisaje.titulo)
-        ToolbarItem(placement: .topBarTrailing) { BotonDeAjustes { encima = .avisos }.environment(\.sobreLaNoche, momento == .noche) }
+        ToolbarItem(placement: .topBarTrailing) { BotonDeAjustes { encima = $0 }.environment(\.sobreLaNoche, momento == .noche) }
             .origen(Encima.avisos, en: espacio)
         // El primer día no hay ayer que mirar.
         if actividades.contains(where: { $0.existia(antesDe: hoy) }) {
@@ -176,8 +178,10 @@ struct PrincipalView: View {
 
     /// Lo que ya hay en cada momento, para no volver a ofrecerlo.
     private var nombres: [Momento: [String]] {
-        Dictionary(grouping: actividades.filter { $0.esHabito || $0.toca(hoy) }.sorted { $0.orden < $1.orden }, by: \.momento)
-            .mapValues { $0.map(\.nombre) }
+        let vigentes = actividades.filter { $0.esHabito || $0.toca(hoy) }.sorted { $0.orden < $1.orden }
+        return Dictionary(uniqueKeysWithValues: Momento.allCases.map { momento in
+            (momento, vigentes.filter { $0.sale(en: momento) }.map(\.nombre))
+        })
     }
 
     /// Lo que pide un widget o un aviso. Si hay algo a medio escribir, no lo interrumpe.
@@ -196,9 +200,9 @@ struct PrincipalView: View {
     }
 
     /// Se queda en el momento que se estaba mirando: saltar a otro parecería que se desmarcó todo.
-    private func avisar(_ nombre: String, en otro: Momento) {
+    private func avisar(_ nombre: String, en otro: Momento?) {
         pestana = .hoy
-        guard otro != momento else { return }
+        guard let otro, otro != momento else { return }
         let texto = String(localized: "«\(nombre)» quedó en \(otro.nombre).")
         aviso = texto
         AccessibilityNotification.Announcement(texto).post()

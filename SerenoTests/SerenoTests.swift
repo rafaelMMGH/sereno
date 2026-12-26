@@ -372,10 +372,12 @@ struct IconoTests {
         ("Tender la cama", .cama), ("Bañarme", .ducha), ("Desayunar", .tazon), ("Lavarme los dientes", .cepillo),
         ("Tomar agua", .vaso), ("Comer", .cubiertos), ("Caminar 15 minutos", .caminar), ("Lavar los trastes", .plato),
         ("Estirarme", .estirar), ("Cenar", .cubiertos), ("Preparar la ropa", .camisa), ("Leer", .libro),
-        ("Comprar pan", .pan), ("Llamar a mamá", .telefono), ("LAVAR LA ROPA", .camisa), ("Tomar café", .tazon),
-        ("Meditar", .luna), ("Medicinas", .pastilla),
+        ("Comprar pan", .pan), ("Llamar a mamá", .telefono), ("LAVAR LA ROPA", .lavadora), ("Tomar café", .cafe),
+        ("Meditar", .respirar), ("Medicinas", .pastilla), ("Pasear al perro", .huella), ("Barrer", .escoba),
+        ("Lavarme las manos", .jabon), ("Peinarme", .peine), ("Pagar la luz", .cartera), ("Cocinar", .olla),
+        ("Leer a diario", .libro), ("Escribir en mi diario", .lapiz),
         // Que empiece parecido no basta.
-        ("Limpiar la pantalla", .estrella), ("Ir al banco", .estrella), ("", .estrella),
+        ("Mirar la pantalla", .estrella), ("Ir al banco", .estrella), ("", .estrella),
     ] as [(String, Icono)])
     func seSugierePorElNombre(nombre: String, esperado: Icono) {
         #expect(Icono.sugerido(para: nombre) == esperado)

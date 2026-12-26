@@ -13,13 +13,15 @@ struct BotonDeVidrio: View {
 
     let titulo: LocalizedStringKey
     let relieve: Relieve
+    let icono: String?
     let accion: () -> Void
 
     @Environment(\.isEnabled) private var activo
 
-    init(_ titulo: LocalizedStringKey, _ relieve: Relieve = .principal(), accion: @escaping () -> Void) {
+    init(_ titulo: LocalizedStringKey, _ relieve: Relieve = .principal(), icono: String? = nil, accion: @escaping () -> Void) {
         self.titulo = titulo
         self.relieve = relieve
+        self.icono = icono
         self.accion = accion
     }
 
@@ -54,9 +56,11 @@ struct BotonDeVidrio: View {
     }
 
     private func etiqueta(_ color: Color, alto: CGFloat) -> some View {
-        Text(titulo)
+        HStack(spacing: 10) {
+            if let icono { Image(systemName: icono).font(.system(size: 17, weight: .medium)) }
+            Text(titulo).multilineTextAlignment(.center)
+        }
             .texto(16, .semibold)
-            .multilineTextAlignment(.center)
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, minHeight: alto)
     }
@@ -116,7 +120,8 @@ extension View {
             }
             .padding(.top, -20)
             .padding(.horizontal, -Tema.margen)
-            .ignoresSafeArea(edges: .bottom)
+            // Hasta la orilla de la pantalla: el pie no la toca, así que ignorar el área segura no lo estira.
+            .padding(.bottom, -80)
         }
     }
 

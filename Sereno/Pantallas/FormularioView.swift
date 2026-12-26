@@ -6,7 +6,7 @@ struct FormularioView: View {
     let hoy: Dia
     private let editada: Actividad?
     /// Avisa qué se agregó y en qué momento quedó.
-    private let alAgregar: (_ nombre: String, _ momento: Momento) -> Void
+    private let alAgregar: (_ nombre: String, _ momento: Momento?) -> Void
     private let alQuitar: () -> Void
     private let alPreferirPausa: () -> Void
 
@@ -19,35 +19,44 @@ struct FormularioView: View {
     /// Sin valor, el que se sugiere por el nombre.
     @State private var iconoElegido: Icono?
     @State private var eligiendoIcono = false
-    @State private var momento: Momento
+    @State private var vecesAlDia: Int
+    /// Sin valor, todo el día.
+    @State private var momento: Momento?
+    /// Al que se vuelve si deja de ser de varias veces.
+    private let momentoDeAntes: Momento
     @State private var idDelAncla: UUID?
     /// Minutos entre marcar el ancla y avisar; 0, sin aviso.
     @State private var espera: Int
     @State private var otraEspera: Bool
     @State private var ritmo: Ritmo
     @State private var dias: Set<DiaDeSemana>
+    @State private var porSemana: Int
     @State private var fallo = false
     @State private var quitando = false
     @FocusState private var escribiendo: Bool
 
     private enum Ritmo: CaseIterable {
-        case diario, algunosDias, soloHoy
+        case diario, algunosDias, porSemana, soloHoy
 
         var nombre: String {
             switch self {
             case .diario: String(localized: "A diario")
-            case .algunosDias: String(localized: "Algunos días")
+            case .algunosDias: String(localized: "Días fijos")
+            case .porSemana: String(localized: "Por semana")
             case .soloHoy: String(localized: "Solo hoy")
             }
         }
     }
 
-    init(nuevaEn momento: Momento, hoy: Dia, alAgregar: @escaping (_ nombre: String, _ momento: Momento) -> Void) {
+    init(nuevaEn momento: Momento, hoy: Dia, alAgregar: @escaping (_ nombre: String, _ momento: Momento?) -> Void) {
         self.hoy = hoy
         editada = nil
         self.alAgregar = alAgregar
         alQuitar = {}
         alPreferirPausa = {}
+        momentoDeAntes = momento
+        _vecesAlDia = State(initialValue: 1)
+        _porSemana = State(initialValue: 3)
         _nombre = State(initialValue: "")
         _momento = State(initialValue: momento)
         _espera = State(initialValue: 0)
@@ -69,13 +78,16 @@ struct FormularioView: View {
         self.alQuitar = alQuitar
         self.alPreferirPausa = alPreferirPausa
         let diario = actividad.dias.count == DiaDeSemana.allCases.count
+        momentoDeAntes = actividad.momento
+        _vecesAlDia = State(initialValue: actividad.vecesAlDia)
+        _porSemana = State(initialValue: actividad.porSemana ?? 3)
         _nombre = State(initialValue: actividad.nombre)
         _iconoElegido = State(initialValue: actividad.iconoElegido)
-        _momento = State(initialValue: actividad.momento)
+        _momento = State(initialValue: actividad.todoElDia ? nil : actividad.momento)
         _idDelAncla = State(initialValue: ancla?.id)
         _espera = State(initialValue: actividad.espera ?? 0)
         _otraEspera = State(initialValue: !Self.esperas.contains(actividad.espera ?? 0))
-        _ritmo = State(initialValue: !actividad.esHabito ? .soloHoy : diario ? .diario : .algunosDias)
+        _ritmo = State(initialValue: !actividad.esHabito ? .soloHoy : actividad.porSemana != nil ? .porSemana : diario ? .diario : .algunosDias)
         _dias = State(initialValue: diario ? [hoy.diaDeSemana] : Set(actividad.dias.compactMap(DiaDeSemana.init)))
     }
 
@@ -83,6 +95,7 @@ struct FormularioView: View {
         switch ritmo {
         case .diario: .diario
         case .algunosDias: .algunosDias(dias)
+        case .porSemana: .porSemana(porSemana)
         case .soloHoy: .soloHoy
         }
     }
@@ -94,7 +107,7 @@ struct FormularioView: View {
     private var ancla: Actividad? { actividades.first { $0.id == idDelAncla } }
 
     private var anclas: [Actividad] {
-        actividades.filter { $0.momento == momento && $0.esHabito && $0.id != editada?.id && ($0.pausa(en: hoy) == nil || $0.id == idDelAncla) }
+        actividades.filter { !$0.todoElDia && $0.momento == momento && $0.esHabito && $0.id != editada?.id && ($0.pausa(en: hoy) == nil || $0.id == idDelAncla) }
     }
 
     private var lista: Bool {
@@ -102,37 +115,54 @@ struct FormularioView: View {
             && (ritmo != .algunosDias || !dias.isEmpty)
     }
 
+    private var diasElegidos: Set<DiaDeSemana> { ritmo == .algunosDias ? dias : Set(DiaDeSemana.allCases) }
+
     /// Si hay algo que se perdería al cerrar.
     private var cambio: Bool {
         guard let editada else { return !nombre.isEmpty || iconoElegido != nil }
         // La de antes puede ya no existir.
         let anclaDeAntes = actividades.first { $0.id == editada.despuesDe }?.id
         let antes = Set(editada.dias.compactMap(DiaDeSemana.init))
-        return nombre != editada.nombre || iconoElegido != editada.iconoElegido || momento != editada.momento || idDelAncla != anclaDeAntes
+        return nombre != editada.nombre || iconoElegido != editada.iconoElegido || (momento ?? .noche) != editada.momento || idDelAncla != anclaDeAntes
+            || (momento == nil) != editada.todoElDia || vecesAlDia != editada.vecesAlDia || (ritmo == .porSemana ? porSemana : nil) != editada.porSemana
             || espera != editada.espera ?? 0
-            || (ritmo == .diario ? Set(DiaDeSemana.allCases) : dias) != antes
+            || (editada.esHabito && diasElegidos != antes)
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    campoNombre
-                    pregunta("¿En qué momento?") {
-                        Selector(titulo: "¿En qué momento?", valor: $momento, opciones: Momento.allCases.map { ($0, $0.nombre) })
+            ScrollViewReader { pagina in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 26) {
+                        campoNombre
+                        pregunta("¿Cuántas veces al día?") {
+                            Contador(titulo: "¿Cuántas veces al día?", texto: String(localized: "\(vecesAlDia) veces al día"), valor: $vecesAlDia, limites: 1...20)
+                        }
+                        pregunta("¿En qué momento?") {
+                            Selector(titulo: "¿En qué momento?", valor: $momento, opciones: momentos)
+                            if momento == nil { nota("Sale en mañana, tarde y noche con la misma cuenta.") }
+                        }
+                        // Lo de «Solo por hoy» no se repite ni se apoya en nada.
+                        if editada?.esHabito != false {
+                            if !anclas.isEmpty { campoAncla }
+                            if let ancla, ritmo != .soloHoy { campoEspera(ancla) }
+                            campoRitmo
+                        }
                     }
-                    // Lo de «Solo por hoy» no se repite ni se apoya en nada.
-                    if editada?.esHabito != false {
-                        if !anclas.isEmpty { campoAncla }
-                        if let ancla, ritmo != .soloHoy { campoEspera(ancla) }
-                        campoRitmo
+                    .padding(.horizontal, Tema.margen)
+                    .padding(.vertical, 14)
+                    .id("todo")
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: ritmo) {
+                    // Lo que se abre al elegir quedaría tapado por el botón de abajo. Primero tiene que terminar de abrirse.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(280))
+                        withAnimation(.smooth(duration: 0.3)) { pagina.scrollTo("todo", anchor: .bottom) }
                     }
                 }
-                .padding(.horizontal, Tema.margen)
-                .padding(.vertical, 14)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
             .alPie {
                 VStack(spacing: 6) {
                     // Con el teclado abierto no hace falta y quitaría lugar.
@@ -148,6 +178,12 @@ struct FormularioView: View {
             .background(Tema.fondo.ignoresSafeArea())
             .navigationTitle(editada == nil ? "Nueva actividad" : "Editar actividad")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $eligiendoIcono) {
+                ElegirIconoView(elegido: icono) {
+                    iconoElegido = $0
+                    eligiendoIcono = false
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { BotonDeCerrar { cerrar() } }
             }
@@ -155,6 +191,7 @@ struct FormularioView: View {
         // Deslizar hacia abajo no debe perder lo que ya se escribió.
         .interactiveDismissDisabled(cambio)
         .onChange(of: momento) { idDelAncla = nil }
+        .onChange(of: vecesAlDia) { if vecesAlDia == 1, momento == nil { momento = momentoDeAntes } }
         .onChange(of: idDelAncla) { if idDelAncla == nil { espera = 0; otraEspera = false } }
         .onChange(of: espera) { if espera > 0 { Task { _ = await PermisoDeAvisos.comun.pedir() } } }
         .onChange(of: ritmo) { if ritmo == .soloHoy { idDelAncla = nil } }
@@ -166,6 +203,12 @@ struct FormularioView: View {
         .alert("No se pudo guardar", isPresented: $fallo) {} message: {
             Text("Inténtalo de nuevo.")
         }
+    }
+
+    /// «Todo el día» solo tiene sentido si son varias veces.
+    private var momentos: [(Momento?, String)] {
+        let suyos: [(Momento?, String)] = Momento.allCases.map { ($0, $0.nombre) }
+        return vecesAlDia > 1 || momento == nil ? suyos + [(nil, String(localized: "Todo el día"))] : suyos
     }
 
     private var campoNombre: some View {
@@ -187,15 +230,13 @@ struct FormularioView: View {
                 .texto(13)
                 .foregroundStyle(Tema.secundario)
                 .padding(.top, 8)
-            if eligiendoIcono { iconos.padding(.top, 10) }
         }
     }
 
     private var botonDelIcono: some View {
         Button {
-            // El teclado taparía los iconos.
             escribiendo = false
-            withAnimation(.smooth(duration: 0.25)) { eligiendoIcono.toggle() }
+            eligiendoIcono = true
         } label: {
             DibujoDeIcono(icono, 30)
                 .frame(minWidth: 52, minHeight: 52)
@@ -205,25 +246,6 @@ struct FormularioView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Cambiar el icono")
         .accessibilityValue(icono.nombre)
-    }
-
-    private var iconos: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], spacing: 6) {
-            ForEach(Icono.allCases) { opcion in
-                Button { iconoElegido = opcion } label: {
-                    DibujoDeIcono(opcion, 26)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .foregroundStyle(opcion == icono ? Tema.fondo : Tema.tinta)
-                        .background(opcion == icono ? Tema.tinta : .clear, in: .rect(cornerRadius: 16))
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(opcion.nombre)
-                .accessibilityAddTraits(opcion == icono ? .isSelected : [])
-            }
-        }
-        .padding(10)
-        .background(Tema.superficie, in: .rect(cornerRadius: 26))
     }
 
     private var campoAncla: some View {
@@ -304,7 +326,7 @@ struct FormularioView: View {
             Selector(
                 titulo: "¿Cada cuánto?",
                 valor: $ritmo.animation(.smooth(duration: 0.25)),
-                opciones: (editada == nil ? Ritmo.allCases : [.diario, .algunosDias]).map { ($0, $0.nombre) }
+                opciones: (editada == nil ? Ritmo.allCases : [.diario, .algunosDias, .porSemana]).map { ($0, $0.nombre) }
             )
             if ritmo == .algunosDias {
                 HStack(spacing: 0) {
@@ -313,11 +335,11 @@ struct FormularioView: View {
                         diaBoton(d)
                     }
                 }
-                if let proximo {
-                    Text("Aparecerá el \(proximo.nombre).")
-                        .texto(13)
-                        .foregroundStyle(Tema.secundario)
-                }
+                if let proximo { nota("Aparecerá el \(proximo.nombre).") }
+            }
+            if ritmo == .porSemana {
+                Contador(titulo: "¿Cada cuánto?", texto: String(localized: "\(porSemana) veces por semana"), valor: $porSemana, limites: 1...6)
+                nota("El día que quieras. Cuando completes las \(porSemana), descansa hasta el lunes.")
             }
         }
     }
@@ -344,6 +366,10 @@ struct FormularioView: View {
         .accessibilityAddTraits(elegido ? .isSelected : [])
     }
 
+    private func nota(_ texto: LocalizedStringKey) -> some View {
+        Text(texto).texto(13).foregroundStyle(Tema.secundario)
+    }
+
     private func etiqueta(_ texto: LocalizedStringKey) -> some View {
         Text(texto)
             .texto(13, .semibold)
@@ -364,13 +390,13 @@ struct FormularioView: View {
             if let editada {
                 try diario.cambiar(
                     editada, nombre: nombre, icono: iconoElegido, momento: momento,
-                    dias: ritmo == .diario ? Set(DiaDeSemana.allCases) : dias, despuesDe: ancla,
-                    espera: espera > 0 ? espera : nil
+                    dias: editada.esHabito ? diasElegidos : [], porSemana: ritmo == .porSemana ? porSemana : nil,
+                    vecesAlDia: vecesAlDia, despuesDe: ancla, espera: espera > 0 ? espera : nil, hoy: hoy
                 )
             } else {
                 let nueva = try diario.agregar(
                     nombre, icono: iconoElegido, momento: momento, frecuencia: frecuencia,
-                    despuesDe: ancla, espera: espera > 0 ? espera : nil, hoy: hoy
+                    vecesAlDia: vecesAlDia, despuesDe: ancla, espera: espera > 0 ? espera : nil, hoy: hoy
                 )
                 alAgregar(nueva.nombre, momento)
             }

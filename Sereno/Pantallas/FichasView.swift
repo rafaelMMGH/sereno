@@ -19,7 +19,8 @@ struct FichasView: View {
     let aviso: String?
     let espacio: Namespace.ID
     let avance: (Momento) -> String
-    let marcar: (_ actividad: Actividad, _ hecha: Bool) -> Void
+    /// Una vez más o una menos.
+    let marcar: (_ actividad: Actividad, _ adelante: Bool) -> Void
     let gestionar: (Gestion) -> Void
     let abrirHabito: (Actividad) -> Void
     let abrir: (Encima) -> Void
@@ -97,7 +98,7 @@ struct FichasView: View {
         }
         .foregroundStyle(Tema.tinta)
         .background { Cielo(paisaje: paisaje).ignoresSafeArea() }
-        .sensoryFeedback(.impact(weight: .light), trigger: actividades.count { $0.hecha(dia) })
+        .sensoryFeedback(.impact(weight: .light), trigger: actividades.reduce(0) { $0 + $1.cuenta(dia) })
         .sensoryFeedback(.impact(flexibility: .soft), trigger: golpes)
         .onAppear { visible = true }
         .onDisappear { visible = false }
@@ -120,12 +121,14 @@ struct FichasView: View {
 
     private func mover() { movida += 1 }
 
-    /// Todas las formas de marcar pasan por aquí.
-    private func cambiar(_ actividad: Actividad, _ hecha: Bool) {
-        guard actividad.hecha(dia) != hecha else { return }
-        porCerrar = hecha && !quieta && actividades.allSatisfy { $0.id == actividad.id || $0.hecha(dia) }
-        marcar(actividad, hecha)
-        guard hecha else { return }
+    /// Todas las formas de marcar pasan por aquí. Solo vuela cuando se completa.
+    private func cambiar(_ actividad: Actividad, _ adelante: Bool) {
+        let cuenta = actividad.cuenta(dia), meta = actividad.meta(dia)
+        guard adelante ? cuenta < meta : cuenta > 0 else { return }
+        let completa = adelante && cuenta + 1 == meta
+        porCerrar = completa && !quieta && actividades.allSatisfy { $0.id == actividad.id || $0.hecha(dia) }
+        marcar(actividad, adelante)
+        guard completa else { return }
         if !sabeRegresar {
             sabeRegresar = true
             withAnimation(.smooth(duration: 0.3)) { ensenaRegreso = true }
@@ -145,6 +148,9 @@ struct FichasView: View {
         let nota: String?
         let hecha: Bool
         let ancho: CGFloat
+        /// Las veces que van y las que son.
+        let cuenta: Int
+        let meta: Int
 
         var id: UUID { actividad.id }
     }
@@ -162,8 +168,13 @@ struct FichasView: View {
         // Con letra muy grande cada una puede ocupar toda la fila.
         let media = tamanoDeLetra.isAccessibilitySize ? fila : Acomodo.pastillaMedia(pantalla)
         return actividades.map { actividad in
+            let cuenta = actividad.cuenta(dia), meta = actividad.meta(dia)
             let nota: String? = if let espera = esperas[actividad.id] {
                 String(localized: "Aviso \(Espera.aLas(espera))")
+            } else if meta > 1 {
+                String(localized: "\(cuenta) de \(meta)")
+            } else if let semana = actividad.textoDeLaSemana(hoy: dia) {
+                semana.titulo
             } else {
                 actividad.esHabito ? nil : String(localized: "Solo por hoy")
             }
@@ -177,7 +188,7 @@ struct FichasView: View {
             let ancho = cabe ? texto : enDosLineas(actividad.nombre) + 2
             return Pieza(
                 actividad: actividad, nota: nota, hecha: actividad.hecha(dia),
-                ancho: min(ancho + orillas, fila)
+                ancho: min(ancho + orillas, fila), cuenta: cuenta, meta: meta
             )
         }
     }
@@ -391,6 +402,7 @@ struct FichasView: View {
 
 /// La misma pieza abajo y en órbita: al volar pierde el nombre y se queda en su objeto.
 /// Tocarla la marca o la regresa; también arrastrarla hacia la esfera o hacia abajo.
+/// Si es de varias veces, cada toque suma una y el anillo se va llenando.
 private struct Pastilla: View {
     let pieza: FichasView.Pieza
     let estado: Orbita.Estado
@@ -411,6 +423,11 @@ private struct Pastilla: View {
         let disco = min(estado.alto - 8, 64), momento = pieza.actividad.momento
         HStack(spacing: 8) {
             ObjetoEnDisco(objeto: pieza.actividad.objeto, disco: disco, lado: disco * 0.9, fondo: Tema.disco(momento))
+                .overlay {
+                    if pieza.meta > 1 {
+                        Anillo(parte: Double(pieza.cuenta) / Double(pieza.meta), grueso: 3).padding(-2).opacity(estado.texto)
+                    }
+                }
             VStack(alignment: .leading, spacing: 1) {
                 Text(pieza.actividad.nombre)
                     .texto(15, .medium)
@@ -444,10 +461,13 @@ private struct Pastilla: View {
         .opacity(estado.opacidad)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pieza.actividad.nombre)
-        .accessibilityValue(pieza.hecha ? "Hecha" : "Sin marcar")
-        .accessibilityHint(pieza.nota ?? "")
+        .accessibilityValue(pieza.hecha ? String(localized: "Hecha") : pieza.meta > 1 ? String(localized: "\(pieza.cuenta) de \(pieza.meta)") : String(localized: "Sin marcar"))
+        .accessibilityHint(pieza.meta > 1 && !pieza.hecha ? String(localized: "Suma una") : pieza.nota ?? "")
         .accessibilityAddTraits(pieza.hecha ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { marcar(!pieza.hecha) }
+        .accessibilityActions {
+            if pieza.meta > 1, pieza.cuenta > 0, !pieza.hecha { Button("Quitar una") { marcar(false) } }
+        }
     }
 
     private var arrastre: some Gesture {
@@ -464,7 +484,12 @@ private struct Pastilla: View {
                 soltar(impulso: $0.predictedEndTranslation.width)
                 guard era == .pastilla else { return }
                 let queda = Orbita.resultado(hecha: pieza.hecha, avance: $0.translation.height, impulso: $0.predictedEndTranslation.height)
-                if queda != pieza.hecha { marcar(queda) }
+                if queda != pieza.hecha {
+                    marcar(queda)
+                } else if pieza.cuenta > 0, !Orbita.resultado(hecha: true, avance: $0.translation.height, impulso: $0.predictedEndTranslation.height) {
+                    // Hacia abajo quita una, aunque todavía no esté completa.
+                    marcar(false)
+                }
             }
     }
 

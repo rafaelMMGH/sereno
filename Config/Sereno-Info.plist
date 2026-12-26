@@ -6,5 +6,25 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Para pintar el cielo de Hoy con el clima de tu zona. Sereno no guarda dónde estás.</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>app.sereno.copia</string>
+			<key>UTTypeDescription</key>
+			<string>Copia de Sereno</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sereno</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>

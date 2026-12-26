@@ -31,11 +31,12 @@ struct HabitoView: View {
     @State private var fallo = false
     @State private var cambiando = false
     @State private var pausando = false
+    @State private var corrigiendo = false
     /// Se eligió «Mejor pausar»: la hoja de pausa espera a que se cierre el formulario.
     @State private var pausarAlCerrar = false
     @Namespace private var espacio
 
-    private enum Accion { case cambiar, pausar }
+    private enum Accion { case cambiar, pausar, corregir }
 
     private var ancla: Actividad? { actividades.first { $0.id == actividad.despuesDe } }
 
@@ -56,12 +57,19 @@ struct HabitoView: View {
                     .padding(.top, 6)
                 etapas
                     .padding(.top, 30)
+                if let semana = actividad.textoDeLaSemana(hoy: hoy), actividad.pausa(en: hoy) == nil {
+                    estaSemana(semana)
+                        .padding(.top, 26)
+                }
                 Text(actividad.resumenDeVeces)
                     .texto(17, .semibold)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 34)
                     .padding(.bottom, 14)
                 cuadricula
+                BotonDeVidrio("Corregir días", .secundario(), icono: "calendar") { corrigiendo = true }
+                    .origen(Accion.corregir, en: espacio)
+                    .padding(.top, 24)
                 if let pausa = actividad.pausa(en: hoy) {
                     enPausa(pausa)
                         .padding(.top, 30)
@@ -105,9 +113,34 @@ struct HabitoView: View {
             PausarView(actividad: actividad, hoy: hoy)
                 .nace(de: Accion.pausar, en: espacio)
         }
+        .sheet(isPresented: $corrigiendo) {
+            CorregirHabitoView(actividad: actividad, hoy: hoy)
+                .nace(de: Accion.corregir, en: espacio)
+        }
         .alert("No se pudo guardar", isPresented: $fallo) {} message: {
             Text("Inténtalo de nuevo.")
         }
+    }
+
+    /// «2 de 3 esta semana»
+    private func estaSemana(_ texto: (titulo: String, detalle: String)) -> some View {
+        let van = actividad.hechas(enLaSemanaDe: hoy)
+        return HStack(spacing: 16) {
+            Text(verbatim: "\(van)")
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 52, height: 52)
+                .overlay { Anillo(parte: min(Double(van) / Double(actividad.porSemana ?? 1), 1), grueso: 6) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(texto.titulo).texto(16, .semibold)
+                Text(texto.detalle).texto(15).foregroundStyle(Tema.secundario)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Tema.superficie, in: .rect(cornerRadius: 26))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(texto.titulo)
+        .accessibilityValue(texto.detalle)
     }
 
     private func enPausa(_ pausa: Pausa) -> some View {
@@ -168,7 +201,9 @@ struct HabitoView: View {
     }
 
     private var cuadricula: some View {
-        HStack(alignment: .top, spacing: 0) {
+        let semanas = actividad.cuadricula(hoy: hoy)
+        let cuentas = actividad.porSemana == nil ? [] : Actividad.porSemana(semanas)
+        return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(DiaDeSemana.allCases) { dia in
                     Text(dia.inicial)
@@ -177,18 +212,33 @@ struct HabitoView: View {
                         .frame(width: 16, height: 22, alignment: .leading)
                 }
             }
-            ForEach(Array(actividad.cuadricula(hoy: hoy).enumerated()), id: \.offset) { _, semana in
+            ForEach(Array(semanas.enumerated()), id: \.offset) { i, semana in
                 Spacer(minLength: 0)
                 VStack(spacing: 5) {
                     ForEach(Array(semana.enumerated()), id: \.offset) { _, cuadro in
                         CuadroDeDia(cuadro: cuadro).frame(width: 22, height: 22)
                     }
+                    if let meta = actividad.porSemana { cumplida(cuentas[i], meta) }
                 }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Últimas once semanas")
-        .accessibilityValue("\(actividad.cuadricula(hoy: hoy).joined().count { $0 == .hecho }) veces")
+        .accessibilityValue("\(semanas.joined().count { $0 == .hecho }) veces")
+    }
+
+    /// Al pie de cada semana: ✓ si se cumplió o cuántas van.
+    private func cumplida(_ van: Int?, _ meta: Int) -> some View {
+        Group {
+            if let van, van >= meta {
+                Image(systemName: "checkmark").foregroundStyle(Tema.enlace)
+            } else if let van {
+                Text(verbatim: "\(van)/\(meta)").foregroundStyle(Tema.secundario)
+            }
+        }
+        .font(.system(size: 11, weight: .semibold))
+        .fixedSize()
+        .frame(width: 22, height: 18)
     }
 
     private func sugerencia(_ dia: DiaDeSemana) -> some View {

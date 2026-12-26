@@ -37,6 +37,27 @@ enum Demostracion {
         )
     }
 
+    private static let carpetaDeCopias = FileManager.default.temporaryDirectory.appending(path: "copias-\(UUID())")
+
+    /// Cinco copias de ejemplo, fuera de las de verdad.
+    static func copias(_ contenedor: ModelContainer) -> Copias {
+        let copias = Copias(carpeta: carpetaDeCopias)
+        if copias.todas.isEmpty {
+            try? FileManager.default.createDirectory(at: carpetaDeCopias, withIntermediateDirectories: true)
+            for atras in 0..<Copias.cuantas { try? guardar(contenedor, en: carpetaDeCopias.appending(path: "\(Dia.hoy().sumando(-atras).clave).copia")) }
+        }
+        return copias
+    }
+
+    /// Lo que está en memoria, a un archivo.
+    static func guardar(_ contenedor: ModelContainer, en archivo: URL) throws {
+        let paso = archivo.appendingPathExtension("paso")
+        defer { for cola in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: paso.path + cola) } }
+        let destino = try Deposito.contenedor(paso)
+        try Diario(contexto: destino.mainContext).reemplazar(con: contenedor.mainContext)
+        try withExtendedLifetime(destino) { try Copias.copiar(de: paso, a: archivo) }
+    }
+
     private static func ejemplo(_ espanol: String, _ ingles: String) -> String { Idioma.actual == .espanol ? espanol : ingles }
 
     static func contenedor() throws -> ModelContainer {
@@ -57,10 +78,12 @@ enum Demostracion {
             }
         }
         let todas = try contexto.fetch(FetchDescriptor<Actividad>())
+        for actividad in todas { actividad.creadaEl = actividad.inicio.clave }
         todas.first { $0.icono == .libro }?.despuesDe = todas.first { $0.icono == .cepillo && $0.momento == .noche }?.id
         try diario.agregar(ejemplo("Comprar pan", "Buy bread"), momento: .manana, frecuencia: .soloHoy, hoy: hoy)
         try diario.agregar(ejemplo("Llamar a mamá", "Call Mom"), momento: .tarde, frecuencia: .soloHoy, hoy: hoy)
         if UserDefaults.standard.string(forKey: "caso") == "historia" { try conHistoria(diario, hoy) }
+        if UserDefaults.standard.string(forKey: "caso") == "cuentas" { try conCuentas(diario, hoy) }
         // Con `-caso primerDia`: los mismos hábitos, recién creados y sin marcas.
         if UserDefaults.standard.string(forKey: "caso") == "primerDia" {
             for vieja in try contenedor.mainContext.fetch(FetchDescriptor<Actividad>(sortBy: [SortDescriptor(\.orden)])) {
@@ -95,8 +118,24 @@ enum Demostracion {
                 let cuando = dia.fecha(hora: hora + actividad.orden % 3, minuto: Int(azar() * 40) + 10)
                 contexto.insert(Marca(dia: dia, actividad: actividad, cuando: cuando))
             }
+            actividad.creadaEl = hoy.sumando(-largo).clave
             if actividad.icono == .estirar { try diario.pausar(actividad, hoy: hoy, vuelve: hoy.sumando(4)) }
         }
+    }
+
+    /// Con `-caso cuentas`: agua seis veces al día y ejercicio tres veces por semana, con nueve semanas de marcas.
+    private static func conCuentas(_ diario: Diario, _ hoy: Dia) throws {
+        let desde = hoy.lunes.sumando(-63)
+        for vieja in try diario.contexto.fetch(FetchDescriptor<Actividad>()) where vieja.icono == .vaso { try diario.quitar(vieja) }
+        let agua = try diario.agregar(ejemplo("Tomar agua", "Drink water"), momento: nil, frecuencia: .diario, vecesAlDia: 6, hoy: desde)
+        let ejercicio = try diario.agregar(ejemplo("Hacer ejercicio", "Work out"), momento: .manana, frecuencia: .porSemana(3), hoy: desde)
+        var i = 0
+        for dia in (0...).lazy.map(desde.sumando).prefix(while: { $0 < hoy }) {
+            try diario.anotar(agua, cuantas: [6, 6, 3, 6, 5, 6, 2][i % 7], en: dia)
+            if [0, 2, 4, 7, 9, 15, 17, 19].contains(i % 21) { try diario.marcar(ejercicio, hecha: true, en: dia) }
+            i += 1
+        }
+        try diario.anotar(agua, cuantas: 2, en: hoy)
     }
 
     /// Con `-caso muchas`, `llenas`, `lista` o `sinNada`: la noche en sus extremos, para revisar que todo quepa.

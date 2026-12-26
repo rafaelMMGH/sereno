@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// El botón que lleva a los avisos, prende el clima y cambia el tema.
+/// El botón que lleva a los avisos y a los datos, prende el clima y cambia el tema.
 /// Elegir un tema no cierra el panel: el cambio se ve detrás.
 struct BotonDeAjustes: View {
-    let alAbrirAvisos: () -> Void
+    let alAbrir: (Encima) -> Void
 
     @Environment(\.openURL) private var abrirEnlace
     @Environment(\.sobreLaNoche) private var sobreLaNoche
@@ -12,12 +12,12 @@ struct BotonDeAjustes: View {
     /// Mientras un panel se cierra, el sistema descarta que se vuelva a abrir. Se abre en cuanto termina.
     @State private var porAbrir = false
     @State private var visible = false
-    /// Los avisos esperan a que este panel se cierre.
-    @State private var vaAAvisos = false
+    /// Lo que se abre espera a que este panel se cierre.
+    @State private var vaA: Encima?
 
     var body: some View {
         Button(action: abrir) { Image(systemName: "gearshape").font(.system(size: 17, weight: .medium)) }
-            .accessibilityLabel("Avisos, cielo y tema")
+            .accessibilityLabel("Avisos, datos, cielo y tema")
             .popover(isPresented: $eligiendo) {
                 opciones
                     .presentationCompactAdaptation(.popover)
@@ -28,10 +28,10 @@ struct BotonDeAjustes: View {
                     }
                     .onDisappear {
                         visible = false
-                        if vaAAvisos {
-                            vaAAvisos = false
+                        if let destino = vaA {
+                            vaA = nil
                             porAbrir = false
-                            alAbrirAvisos()
+                            alAbrir(destino)
                         } else {
                             reabrir()
                         }
@@ -53,6 +53,8 @@ struct BotonDeAjustes: View {
     private var opciones: some View {
         VStack(alignment: .leading, spacing: 12) {
             avisos
+            Divider()
+            datos
             Divider()
             encabezado("Cielo")
             clima
@@ -110,29 +112,37 @@ struct BotonDeAjustes: View {
             let hora = ajustes.hora(momento)
             return Dia.hoy().fecha(hora: hora.hora, minuto: hora.minuto).formatted(date: .omitted, time: .shortened)
         }
-        return Button {
-            vaAAvisos = true
+        return fila("Avisos", prendidos.isEmpty ? String(localized: "Apagados") : horas.enLista, .avisos)
+    }
+
+    private var datos: some View {
+        let hoy = Dia.hoy()
+        let ultima = Almacen.comun.copias.todas.first?.dia
+        let detalle = if ultima == hoy {
+            String(localized: "Última copia: hoy")
+        } else if let ultima {
+            String(localized: "Última copia: \(ultima.diaYMes)")
+        } else {
+            String(localized: "Aún sin copias")
+        }
+        return fila("Tus datos", detalle, .datos)
+    }
+
+    private func fila(_ titulo: LocalizedStringKey, _ detalle: String, _ destino: Encima) -> some View {
+        Button {
+            vaA = destino
             eligiendo = false
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "bell").font(.system(size: 18))
-                Text("Avisos").font(.system(size: 17)).fixedSize()
-                Spacer(minLength: 0)
-                Group {
-                    if prendidos.isEmpty {
-                        Text("Apagados")
-                    } else {
-                        ViewThatFits(in: .horizontal) {
-                            Text(horas.enLista).lineLimit(1).fixedSize()
-                            Text("\(prendidos.count) al día")
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titulo).font(.system(size: 17))
+                    Text(detalle).font(.system(size: 13)).foregroundStyle(Tema.secundario)
                 }
-                .font(.system(size: 15))
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
             }
             .padding(.horizontal, 6)
-            .frame(minHeight: 52)
+            .frame(minHeight: 48)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

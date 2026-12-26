@@ -162,7 +162,7 @@ struct Renglones: Layout {
     }
 }
 
-/// Los últimos siete días: alta si se hizo, punto si no, punto tenue si no tocaba.
+/// Los últimos siete días: alta si se hizo, mediana si quedó a medias, punto si no, punto tenue si no tocaba.
 struct Barritas: View {
     let semana: [Huella]
 
@@ -170,8 +170,8 @@ struct Barritas: View {
         HStack(spacing: 4) {
             ForEach(Array(semana.enumerated()), id: \.offset) { _, huella in
                 Capsule()
-                    .frame(width: 4, height: huella == .hecha ? 20 : 6)
-                    .opacity(huella == .hecha ? 1 : huella == .pendiente ? 0.5 : 0.2)
+                    .frame(width: 4, height: huella == .hecha ? 20 : huella == .aMedias ? 12 : 6)
+                    .opacity(huella == .hecha ? 1 : huella == .descanso ? 0.2 : huella == .aMedias ? 0.7 : 0.5)
             }
         }
         .frame(height: 20)
@@ -190,6 +190,7 @@ struct CuadroDeDia: View {
         let forma = RoundedRectangle(cornerRadius: radio)
         switch cuadro {
         case .hecho: forma.fill(hecho)
+        case .aMedias: forma.fill(hecho.opacity(0.45))
         case .sinHacer: forma.fill(vacio)
         case .descanso: forma.fill(vacio.opacity(0.4))
         case .hoy: forma.strokeBorder(tinta, lineWidth: 2)

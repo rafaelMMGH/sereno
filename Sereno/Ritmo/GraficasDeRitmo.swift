@@ -104,7 +104,7 @@ struct FichasDeLaSemana: View {
                         .fill(.clear)
                         .frame(maxWidth: 42)
                         .aspectRatio(1, contentMode: .fit)
-                        .overlay { ficha(huella, esHoy: dia == hoy) }
+                        .overlay { ficha(huella, dia) }
                     Text(dia == hoy ? String(localized: "Hoy") : FechaCivil.semana(dia).inicial)
                         .texto(13, dia == hoy ? .bold : .medium)
                         .foregroundStyle(dia == hoy ? Tema.tinta : Tema.gris)
@@ -120,7 +120,8 @@ struct FichasDeLaSemana: View {
     }
 
     @ViewBuilder
-    private func ficha(_ huella: Huella, esHoy: Bool) -> some View {
+    private func ficha(_ huella: Huella, _ dia: Int) -> some View {
+        let esHoy = dia == hoy
         switch huella {
         case .hecha:
             Image(registro.objeto)
@@ -131,6 +132,8 @@ struct FichasDeLaSemana: View {
                 .background(Tema.discoDeRitmo, in: .circle)
                 .padding(2.5)
                 .overlay { Circle().strokeBorder(Tema.hecho, lineWidth: 2.5) }
+        case .aMedias:
+            Color.clear.overlay { Anillo(parte: registro.parte(dia), grueso: 4) }
         case .pendiente:
             Rayas(grueso: 2, paso: 8)
                 .clipShape(.circle)
@@ -174,11 +177,12 @@ struct CalendarioDelHabito: View {
             .texto(14, .semibold)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(huella == .hecha ? Tema.sobreHecho : huella == .pendiente ? Tema.tinta : Tema.gris)
+            .foregroundStyle(huella == .hecha ? Tema.sobreHecho : huella == .descanso ? Tema.gris : Tema.tinta)
             .frame(width: 34, height: 34)
             .background {
                 switch huella {
                 case .hecha: Circle().fill(Tema.hecho)
+                case .aMedias: Circle().fill(Tema.hecho.opacity(0.28))
                 case .pendiente: Rayas(grueso: 2, paso: 8).clipShape(.circle)
                 case .descanso: Color.clear
                 }
@@ -204,7 +208,7 @@ struct FichaDeHoy: View {
             .frame(width: 128, height: 128)
             .background(Tema.discoDeRitmo, in: .circle)
             .padding(5)
-            .overlay { Circle().strokeBorder(registro.hecho(hoy) ? Tema.hecho : Tema.anillo, lineWidth: 5) }
+            .overlay { Anillo(parte: registro.parte(hoy), grueso: 5) }
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }
@@ -225,7 +229,7 @@ struct RejillaDeHoy: View {
                     VStack(spacing: 6) {
                         ObjetoEnDisco(objeto: registro.objeto, disco: 46, lado: 38, fondo: Tema.discoDeRitmo)
                             .padding(7)
-                            .overlay { Anillo(parte: huella == .hecha ? 1 : 0, grueso: 4) }
+                            .overlay { Anillo(parte: registro.parte(hoy), grueso: 4) }
                         VStack(spacing: 1) {
                             Text(registro.nombre).texto(13).multilineTextAlignment(.center)
                             Text(estado).texto(13).foregroundStyle(Tema.gris)
@@ -253,6 +257,7 @@ extension Huella {
     private var texto: String.LocalizationValue {
         switch self {
         case .hecha: "Hecha"
+        case .aMedias: "A medias"
         case .pendiente: "Sin marcar"
         case .descanso: "Descansa"
         }

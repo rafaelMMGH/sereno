@@ -46,7 +46,7 @@ final class Avisador: NSObject {
             guard let dia = datos[Aviso.Dato.dia], let id = datos[Aviso.Dato.actividad] else { return }
             let todas = (try? contexto.fetch(FetchDescriptor<Actividad>())) ?? []
             if let actividad = todas.first(where: { $0.id.uuidString == id }) {
-                try? Diario(contexto: contexto).marcar(actividad, hecha: true, en: Dia(clave: dia))
+                try? Diario(contexto: contexto).avanzar(actividad, true, en: Dia(clave: dia))
             }
         case UNNotificationDismissActionIdentifier:
             return

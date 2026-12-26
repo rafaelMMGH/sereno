@@ -54,21 +54,23 @@ struct FechaCivil: Equatable, Sendable {
 struct Cuenta: Equatable, Sendable {
     var hechas = 0
     var tocaban = 0
+    /// Lo de los días que quedaron a medias: 3 de 6 vasos valen medio día.
+    var aMedias = 0.0
 
     /// «3 de 5»
     var texto: String { String(localized: "\(hechas) de \(tocaban)") }
 
-    var parte: Double? { tocaban == 0 ? nil : Double(hechas) / Double(tocaban) }
+    var parte: Double? { tocaban == 0 ? nil : (Double(hechas) + aMedias) / Double(tocaban) }
 
     /// El 100 y el 0 se guardan para cuando de verdad fue todo o nada.
     var porCiento: Int? {
         guard let parte else { return nil }
         if hechas == tocaban { return 100 }
-        return hechas == 0 ? 0 : min(max(Int((parte * 100).rounded()), 1), 99)
+        return parte == 0 ? 0 : min(max(Int((parte * 100).rounded()), 1), 99)
     }
 
     static func + (a: Cuenta, b: Cuenta) -> Cuenta {
-        Cuenta(hechas: a.hechas + b.hechas, tocaban: a.tocaban + b.tocaban)
+        Cuenta(hechas: a.hechas + b.hechas, tocaban: a.tocaban + b.tocaban, aMedias: a.aMedias + b.aMedias)
     }
 }
 
@@ -78,10 +80,20 @@ struct Registro: Identifiable, Equatable, Sendable {
     let nombre: String
     let objeto: String
     let momento: Momento
+    let todoElDia: Bool
     /// El primer día que cuenta.
     let inicio: Int
+    /// Desde cuándo toca. Lo de antes, si se marcó, suma; si no, no faltó.
+    let creada: Int
     let hechos: Set<Int>
+    /// Qué parte se hizo los días que quedaron a medias.
+    let partes: [Int: Double]
+    /// Los días de la semana en que toca. Vacío si es de «3 veces por semana».
     let tocan: Set<Int>
+    /// De las que son por semana, los días que faltaron para cumplirla.
+    let faltaron: Set<Int>
+    /// Hoy, si todavía se puede hacer pero no urge: la semana aún alcanza.
+    let libre: Int?
     let pausas: [Range<Int>]
     /// «En pausa hasta el 29», si hoy lo está.
     let enPausa: String?
@@ -97,31 +109,76 @@ struct Registro: Identifiable, Equatable, Sendable {
         nombre = actividad.nombre
         objeto = actividad.objeto
         momento = actividad.momento
-        tocan = Set(actividad.dias)
-        let marcas = actividad.marcas.map { (dia: Dia(clave: $0.dia).numeroDeDia, clave: $0.dia, cuando: $0.cuando) }
-        hechos = Set(marcas.map(\.dia))
-        inicio = min(hechos.min() ?? .max, Dia(clave: actividad.creadaEl).numeroDeDia)
-        pausas = actividad.pausas.map {
+        todoElDia = actividad.todoElDia
+        tocan = actividad.porSemana == nil ? Set(actividad.dias) : []
+        var hechos = Set<Int>(), partes: [Int: Double] = [:], marcas: [(dia: Int, cuando: Date?)] = []
+        for marca in actividad.marcas {
+            let dia = Dia(clave: marca.dia).numeroDeDia
+            if marca.completa { hechos.insert(dia) } else { partes[dia] = Double(marca.cuantas) / Double(marca.meta) }
+            marcas.append((dia, marca.cuando))
+        }
+        let numeroDeHoy = hoy.numeroDeDia
+        let creada = Dia(clave: actividad.creadaEl).numeroDeDia
+        let pausas: [Range<Int>] = actividad.pausas.map {
             let desde = Dia(clave: $0.desde).numeroDeDia
             return desde..<max(desde, $0.vuelve.map { Dia(clave: $0).numeroDeDia } ?? .max)
         }
+        let semanas = actividad.porSemana.map { Self.semanas($0, hechos: hechos, desde: creada, pausas: pausas, hoy: numeroDeHoy) }
+        faltaron = semanas?.faltaron ?? []
+        libre = semanas?.libre
+        self.hechos = hechos
+        self.partes = partes.filter { !hechos.contains($0.key) }
+        self.creada = creada
+        inicio = min(marcas.map(\.dia).min() ?? .max, creada)
+        self.pausas = pausas
         enPausa = actividad.pausa(en: hoy).map { pausa in
             guard let vuelve = pausa.vuelve.map(Dia.init(clave:)) else { return String(localized: "En pausa") }
             // Lejos, el número del día solo no basta.
             return String(localized: "En pausa hasta el \(vuelve <= hoy.sumando(7) ? vuelve.cercano : vuelve.breve)")
         }
-        marcadaHoy = marcas.first { $0.clave == hoy.clave }?.cuando
+        marcadaHoy = marcas.first { $0.dia == numeroDeHoy }?.cuando
         horaHabitual = Self.horaHabitual(marcas.sorted { $0.dia > $1.dia }.prefix(30).compactMap(\.cuando))
     }
 
     func hecho(_ dia: Int) -> Bool { hechos.contains(dia) }
 
     func toca(_ dia: Int) -> Bool {
-        dia >= inicio && tocan.contains(FechaCivil.semana(dia).rawValue) && !pausas.contains { $0.contains(dia) }
+        faltaron.contains(dia) || dia >= creada && tocan.contains(FechaCivil.semana(dia).rawValue) && !pausas.contains { $0.contains(dia) }
     }
 
     func huella(_ dia: Int) -> Huella {
-        hecho(dia) ? .hecha : toca(dia) ? .pendiente : .descanso
+        hecho(dia) ? .hecha : partes[dia] != nil ? .aMedias : toca(dia) || dia == libre ? .pendiente : .descanso
+    }
+
+    /// Qué parte de ese día se hizo.
+    func parte(_ dia: Int) -> Double { hecho(dia) ? 1 : partes[dia] ?? 0 }
+
+    /// En «3 veces por semana» un día sin hacer solo cuenta como falta cuando ya no quedaban días para cumplir.
+    /// Las semanas empezadas o con pausa piden en proporción.
+    private static func semanas(
+        _ veces: Int, hechos: Set<Int>, desde: Int, pausas: [Range<Int>], hoy: Int
+    ) -> (faltaron: Set<Int>, libre: Int?) {
+        var faltaron = Set<Int>(), libre: Int?
+        var lunes = desde - FechaCivil.semana(desde).rawValue
+        while lunes <= hoy {
+            let semana = lunes..<(lunes + 7)
+            let sePuede = semana.filter { dia in dia >= desde && !pausas.contains { $0.contains(dia) } }
+            let pide = sePuede.count == 7 ? veces : veces * sePuede.count / 7
+            var van = 0
+            for dia in semana where dia <= hoy {
+                if hechos.contains(dia) {
+                    van += 1
+                } else if sePuede.contains(dia) {
+                    if van + sePuede.count(where: { $0 > dia }) < pide {
+                        faltaron.insert(dia)
+                    } else if dia == hoy, van < veces {
+                        libre = dia
+                    }
+                }
+            }
+            lunes += 7
+        }
+        return (faltaron, libre)
     }
 
     /// Lo que se hizo un día que no tocaba también cuenta. Lo que falta de hoy, solo si se pide: aún hay tiempo.
@@ -132,7 +189,8 @@ struct Registro: Identifiable, Equatable, Sendable {
             if hecho(dia) {
                 cuenta.hechas += 1
                 cuenta.tocaban += 1
-            } else if dia != hoy || conLoQueFaltaHoy, toca(dia) {
+            } else if dia != hoy || conLoQueFaltaHoy, partes[dia] != nil || toca(dia) {
+                cuenta.aMedias += partes[dia] ?? 0
                 cuenta.tocaban += 1
             }
         }

@@ -17,6 +17,23 @@
           }
         }
       }
+    },
+    "Copia de Sereno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de Sereno"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sereno backup"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

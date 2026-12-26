@@ -28,7 +28,7 @@ enum Etapa: Int, CaseIterable, Identifiable, Sendable {
 
 /// Un cuadro de la cuadrícula de semanas.
 enum Cuadro: Sendable {
-    case hecho, sinHacer, descanso
+    case hecho, aMedias, sinHacer, descanso
     /// Hoy, si aún no se ha hecho.
     case hoy
     /// Días que no han llegado, de antes de empezar o en pausa.
@@ -36,12 +36,12 @@ enum Cuadro: Sendable {
 }
 
 extension Actividad {
-    /// Por día: si la app y un widget marcaran lo mismo a la vez, cuenta una sola.
-    var veces: Int { Set(marcas.map(\.dia)).count }
+    /// Los días en que se completó.
+    var veces: Int { Set(marcas.lazy.filter(\.completa).map(\.dia)).count }
 
     var etapa: Etapa { Etapa(veces: veces) }
 
-    /// El primer día que cuenta: cuando se creó o, si se corrigió un día anterior, ese.
+    /// El primer día que cuenta: cuando se creó o, si se marcó un día anterior, ese.
     var inicio: Dia {
         let creada = Dia(clave: creadaEl)
         return marcas.map { Dia(clave: $0.dia) }.min().map { min($0, creada) } ?? creada
@@ -49,31 +49,52 @@ extension Actividad {
 
     /// «40 veces desde el 12 de octubre»
     var resumenDeVeces: String {
-        guard let primera = marcas.map({ Dia(clave: $0.dia) }).min() else { return String(localized: "Aún sin marcar") }
+        guard let primera = marcas.lazy.filter(\.completa).map({ Dia(clave: $0.dia) }).min() else { return String(localized: "Aún sin marcar") }
         return String(localized: "\(veces) veces desde el \(primera.diaYMes)")
     }
 
     /// Las últimas semanas, de lunes a domingo; la de hoy es la última.
     func cuadricula(semanas: Int = 11, hoy: Dia) -> [[Cuadro]] {
-        let hechos = Set(marcas.map(\.dia))
-        let inicio = inicio
+        let porDia = Dictionary(marcas.map { ($0.dia, $0.completa) }) { $0 || $1 }
+        let creada = Dia(clave: creadaEl)
         let primerLunes = hoy.sumando(-hoy.diaDeSemana.rawValue - 7 * (semanas - 1))
         return (0..<semanas).map { semana in
             (0..<7).map { d in
                 let dia = primerLunes.sumando(semana * 7 + d)
-                if hechos.contains(dia.clave) { return .hecho }
-                if dia > hoy || dia < inicio || pausa(en: dia) != nil { return .fuera }
+                if let completa = porDia[dia.clave] { return completa ? .hecho : .aMedias }
+                // De antes de crearla solo se ven los que se marcaron: los demás no faltaron.
+                if dia > hoy || dia < creada || pausa(en: dia) != nil { return .fuera }
                 if !toca(dia) { return .descanso }
-                return dia == hoy ? .hoy : .sinHacer
+                if dia == hoy { return .hoy }
+                return porSemana == nil ? .sinHacer : .descanso
             }
         }
+    }
+
+    /// Cuántos días se hizo cada una de esas semanas. Sin valor si aún no empezaba o estuvo en pausa.
+    static func porSemana(_ cuadricula: [[Cuadro]]) -> [Int?] {
+        cuadricula.map { semana in
+            semana.allSatisfy { $0 == .fuera } ? nil : semana.count { $0 == .hecho }
+        }
+    }
+
+    /// «Te queda 1, el día que quieras.»
+    func textoDeLaSemana(hoy: Dia) -> (titulo: String, detalle: String)? {
+        guard let porSemana else { return nil }
+        let van = hechas(enLaSemanaDe: hoy), faltan = porSemana - van
+        return (
+            String(localized: "\(van) de \(porSemana) esta semana"),
+            faltan > 0
+                ? String(localized: "Te quedan \(faltan), el día que quieras.")
+                : String(localized: "Semana cumplida. Vuelve el lunes.")
+        )
     }
 
     /// Un día de la semana que se deja pasar siempre, mientras los demás se cumplen.
     /// Mira las últimas cuatro semanas completas, sin contar hoy.
     func descansoSugerido(hoy: Dia) -> DiaDeSemana? {
         let periodo = (1...28).map { hoy.sumando(-$0) }
-        guard esHabito, dias.count > 1, periodo.last! >= inicio,
+        guard esHabito, porSemana == nil, dias.count > 1, periodo.last! >= inicio,
               pausa(en: hoy) == nil, periodo.allSatisfy({ pausa(en: $0) == nil })
         else { return nil }
         let hechos = Set(marcas.map(\.dia))
@@ -93,10 +114,10 @@ extension Actividad {
         }
         // Lejos, el número del día solo no basta.
         let cuando = vuelve <= hoy.sumando(7) ? vuelve.corto : vuelve.diaYMes
-        let suyo = momento.nombre.conMinuscula
+        let suyo = todoElDia ? String(localized: "día") : momento.nombre.conMinuscula
         return (
             String(localized: "En pausa hasta el \(cuando)"),
-            dias.contains(vuelve.diaDeSemana.rawValue)
+            !todoElDia && dias.contains(vuelve.diaDeSemana.rawValue)
                 ? String(localized: "Ese día vuelve solo a tu \(suyo).")
                 : String(localized: "Después vuelve solo a tu \(suyo).")
         )
@@ -116,7 +137,7 @@ extension Actividad {
         var texto = switch momento {
         case .manana: String(localized: "Por la mañana")
         case .tarde: String(localized: "Por la tarde")
-        case .noche: String(localized: "De noche")
+        case .noche: todoElDia ? String(localized: "Todo el día") : String(localized: "De noche")
         }
         if let ancla {
             texto = if let espera {
@@ -125,6 +146,8 @@ extension Actividad {
                 String(localized: "\(texto), después de \(ancla.nombre.enFrase)")
             }
         }
+        if vecesAlDia > 1 { texto += ". " + String(localized: "\(vecesAlDia) veces al día") }
+        if let porSemana { return texto + ". " + String(localized: "\(porSemana) veces por semana") }
         let tocan = DiaDeSemana.allCases.filter { dias.contains($0.rawValue) }
         let descansa = DiaDeSemana.allCases.filter { !dias.contains($0.rawValue) }
         switch descansa.count {

@@ -78,7 +78,7 @@ struct Ritmo: Equatable, Sendable {
         }
     }
 
-    var sinMarcas: Bool { registros.allSatisfy(\.hechos.isEmpty) }
+    var sinMarcas: Bool { registros.allSatisfy { $0.hechos.isEmpty && $0.partes.isEmpty } }
 
     // MARK: Puntaje
 
@@ -98,7 +98,7 @@ struct Ritmo: Equatable, Sendable {
         if sinMarcas { return String(localized: "Empieza con lo primero que marques.") }
         let total = puntaje
         if rango == .dia { return total.tocaban == 0 ? String(localized: "Hoy no te toca nada.") : String(localized: "Llevas \(total.hechas) de \(total.tocaban) hábitos.") }
-        if total.hechas == 0 { return String(localized: "Retoma cuando quieras.") }
+        if total.parte ?? 0 == 0 { return String(localized: "Retoma cuando quieras.") }
         let partes = Momento.allCases.compactMap { m in cuenta(registros.filter { $0.momento == m }).parte.map { (m, $0) } }
         let mejor = partes.max { $0.1 < $1.1 }!
         guard partes.count > 1, partes.count(where: { $0.1 == mejor.1 }) == 1 else {
@@ -137,7 +137,7 @@ struct Ritmo: Equatable, Sendable {
         let cuenta = registros.reduce(Cuenta()) { $0 + $1.cuenta(dias, hoy: hoy, conLoQueFaltaHoy: soloHoy) }
         return Columna(
             id: id, rotulo: rotulo, nombre: nombre, cuenta: cuenta,
-            actual: rango != .dia && dias.contains(hoy), sinEmpezar: soloHoy && cuenta.hechas == 0
+            actual: rango != .dia && dias.contains(hoy), sinEmpezar: soloHoy && cuenta.parte ?? 0 == 0
         )
     }
 

@@ -106,7 +106,7 @@
         }
       }
     },
-    "%lld al día" : {
+    "%lld actividades" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
@@ -115,13 +115,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld al día"
+                  "value" : "%lld actividad"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld al día"
+                  "value" : "%lld actividades"
                 }
               }
             }
@@ -133,13 +133,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld a day"
+                  "value" : "%lld activity"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld a day"
+                  "value" : "%lld activities"
                 }
               }
             }
@@ -154,6 +154,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld de %lld esta semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld this week"
           }
         }
       }
@@ -218,6 +229,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld marcas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marca"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcas"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld check"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld checks"
+                }
+              }
+            }
           }
         }
       }
@@ -297,6 +349,47 @@
         }
       }
     },
+    "%lld veces al día" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vez al día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld veces al día"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Once a day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times a day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld veces desde el %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -358,6 +451,108 @@
         }
       }
     },
+    "%lld veces en %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@veces@ en %2$@"
+          },
+          "substitutions" : {
+            "veces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vez"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg veces"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@veces@ in %2$@"
+          },
+          "substitutions" : {
+            "veces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg time"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld veces por semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vez por semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld veces por semana"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Once a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times a week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "extractionState" : "manual",
       "shouldTranslate" : false,
@@ -377,6 +572,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every day"
+          }
+        }
+      }
+    },
+    "A medias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly done"
           }
         }
       }
@@ -480,6 +686,17 @@
         }
       }
     },
+    "Ahora" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        }
+      }
+    },
     "Ahora no" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -491,13 +708,13 @@
         }
       }
     },
-    "Algunos días" : {
+    "Antes de restaurar" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some days"
+            "value" : "Before restoring"
           }
         }
       }
@@ -531,6 +748,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your days will show up here as you mark them."
+          }
+        }
+      }
+    },
+    "Arrastra aquí" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag here"
+          }
+        }
+      }
+    },
+    "Arrastra para ordenar o cambiar de momento." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to reorder or move to another time of day."
           }
         }
       }
@@ -590,13 +829,13 @@
         }
       }
     },
-    "Avisos, cielo y tema" : {
+    "Avisos, datos, cielo y tema" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reminders, sky, and theme"
+            "value" : "Reminders, data, sky, and theme"
           }
         }
       }
@@ -623,6 +862,17 @@
         }
       }
     },
+    "Aún sin copias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No copies yet"
+          }
+        }
+      }
+    },
     "Aún sin marcar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -630,6 +880,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not marked yet"
+          }
+        }
+      }
+    },
+    "Balón" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ball"
+          }
+        }
+      }
+    },
+    "Basura" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trash"
           }
         }
       }
@@ -645,6 +917,17 @@
         }
       }
     },
+    "Bicicleta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bike"
+          }
+        }
+      }
+    },
     "Buenas noches" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -652,6 +935,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Good night"
+          }
+        }
+      }
+    },
+    "Café" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee"
           }
         }
       }
@@ -711,6 +1005,17 @@
         }
       }
     },
+    "Casa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
     "Casi siempre %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -766,6 +1071,17 @@
         }
       }
     },
+    "Cocinar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cooking"
+          }
+        }
+      }
+    },
     "Comer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -773,6 +1089,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Have lunch"
+          }
+        }
+      }
+    },
+    "Comida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food"
+          }
+        }
+      }
+    },
+    "Computadora" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
           }
         }
       }
@@ -799,6 +1137,39 @@
         }
       }
     },
+    "Copias automáticas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic copies"
+          }
+        }
+      }
+    },
+    "Corregir días" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct days"
+          }
+        }
+      }
+    },
+    "Correo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
     "Creciente gibosa" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -806,6 +1177,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waxing gibbous"
+          }
+        }
+      }
+    },
+    "Crema" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lotion"
           }
         }
       }
@@ -850,6 +1232,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cutlery"
+          }
+        }
+      }
+    },
+    "Cuentas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills"
+          }
+        }
+      }
+    },
+    "Cuidado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Care"
           }
         }
       }
@@ -931,6 +1335,28 @@
         }
       }
     },
+    "Desde el %@, en tu iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %@, on your iPhone."
+          }
+        }
+      }
+    },
+    "Deshacer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "Despejado" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -938,6 +1364,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Después de %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %@"
           }
         }
       }
@@ -997,6 +1434,17 @@
         }
       }
     },
+    "Días fijos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set days"
+          }
+        }
+      }
+    },
     "Editar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1015,6 +1463,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit activity"
+          }
+        }
+      }
+    },
+    "El día que quieras. Cuando completes las %lld, descansa hasta el lunes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El día que quieras. Cuando lo hagas, descansa hasta el lunes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El día que quieras. Cuando completes las %lld, descansa hasta el lunes."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Any day you like. Once it’s done, it rests until Monday."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Any day you like. Once you’ve done all %lld, it rests until Monday."
+                }
+              }
+            }
           }
         }
       }
@@ -1096,6 +1585,17 @@
         }
       }
     },
+    "Elige un icono" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an icon"
+          }
+        }
+      }
+    },
     "Eliminar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1173,6 +1673,28 @@
         }
       }
     },
+    "Escoba" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broom"
+          }
+        }
+      }
+    },
+    "Escribir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing"
+          }
+        }
+      }
+    },
     "Escribir otra para la %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1180,6 +1702,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write another one for the %@"
+          }
+        }
+      }
+    },
+    "Ese archivo no es una copia de Sereno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That file isn’t a Sereno backup"
           }
         }
       }
@@ -1311,6 +1844,17 @@
         }
       }
     },
+    "Fruta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fruit"
+          }
+        }
+      }
+    },
     "Guardar cambios" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1318,6 +1862,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save changes"
+          }
+        }
+      }
+    },
+    "Guardar una copia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a copy"
           }
         }
       }
@@ -1516,6 +2071,17 @@
         }
       }
     },
+    "Hoy, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today, %@"
+          }
+        }
+      }
+    },
     "Hábito" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1593,6 +2159,39 @@
         }
       }
     },
+    "Jabón" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soap"
+          }
+        }
+      }
+    },
+    "La copia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy"
+          }
+        }
+      }
+    },
+    "La copia es un archivo: guárdalo donde quieras." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy is a file: keep it wherever you like."
+          }
+        }
+      }
+    },
     "La noche, " : {
       "extractionState" : "manual",
       "comment" : "Sigue «a tu paso.»",
@@ -1635,6 +2234,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The time you marked it stays."
+          }
+        }
+      }
+    },
+    "Lavadora" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Washing machine"
           }
         }
       }
@@ -1690,6 +2300,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        }
+      }
+    },
+    "Llaves" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys"
           }
         }
       }
@@ -1795,6 +2416,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What’s left doesn’t pile up. Tomorrow the list starts fresh."
+          }
+        }
+      }
+    },
+    "Lo que había antes se guardó aparte." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you had before was kept separately."
           }
         }
       }
@@ -1931,6 +2563,17 @@
         }
       }
     },
+    "Mascota" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pet"
+          }
+        }
+      }
+    },
     "Mañana" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1975,6 +2618,39 @@
         }
       }
     },
+    "Mente y gustos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mind and hobbies"
+          }
+        }
+      }
+    },
+    "Mes anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        }
+      }
+    },
+    "Mes siguiente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
     "Minutos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1982,6 +2658,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "Movimiento" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement"
+          }
+        }
+      }
+    },
+    "Muestra todo el mes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the whole month"
           }
         }
       }
@@ -2004,6 +2702,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most consistent"
+          }
+        }
+      }
+    },
+    "Música" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
           }
         }
       }
@@ -2059,6 +2768,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to count yet"
+          }
+        }
+      }
+    },
+    "Nadar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swimming"
           }
         }
       }
@@ -2184,6 +2904,28 @@
         }
       }
     },
+    "Oculta el mes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides the month"
+          }
+        }
+      }
+    },
+    "Ordenar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder"
+          }
+        }
+      }
+    },
     "Oscuro" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2294,6 +3036,28 @@
         }
       }
     },
+    "Peine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comb"
+          }
+        }
+      }
+    },
+    "Pendientes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errands"
+          }
+        }
+      }
+    },
     "Periodo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2312,6 +3076,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weights"
+          }
+        }
+      }
+    },
+    "Pintar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painting"
           }
         }
       }
@@ -2367,6 +3142,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the afternoon"
+          }
+        }
+      }
+    },
+    "Por semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per week"
           }
         }
       }
@@ -2479,6 +3265,39 @@
         }
       }
     },
+    "Quitar una" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take one away"
+          }
+        }
+      }
+    },
+    "Quitar una de %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take one away from %@"
+          }
+        }
+      }
+    },
+    "Reemplaza lo que tienes ahora. Lo de ahora se guarda aparte, por si cambias de idea." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It replaces what you have now. What you have now is kept separately, in case you change your mind."
+          }
+        }
+      }
+    },
     "Regar las plantas" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2486,6 +3305,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water the plants"
+          }
+        }
+      }
+    },
+    "Respirar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathing"
+          }
+        }
+      }
+    },
+    "Restaurar desde un archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore from a file"
           }
         }
       }
@@ -2541,6 +3382,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clothes"
+          }
+        }
+      }
+    },
+    "Sale en mañana, tarde y noche con la misma cuenta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows up morning, afternoon, and night with the same count."
+          }
+        }
+      }
+    },
+    "Salud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health"
           }
         }
       }
@@ -2626,6 +3489,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue without choosing"
+          }
+        }
+      }
+    },
+    "Semana cumplida. Vuelve el lunes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week complete. Back on Monday."
           }
         }
       }
@@ -2774,6 +3648,17 @@
         }
       }
     },
+    "Sol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sun"
+          }
+        }
+      }
+    },
     "Solo hoy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2807,6 +3692,28 @@
         }
       }
     },
+    "Suma una" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds one"
+          }
+        }
+      }
+    },
+    "Sumar una a %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add one to %@"
+          }
+        }
+      }
+    },
     "Sus últimas cuatro semanas. Mantén presionado el widget para elegir cuál." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2829,6 +3736,17 @@
         }
       }
     },
+    "También puedes marcar días anteriores." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can mark earlier days too."
+          }
+        }
+      }
+    },
     "Tarde" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2847,6 +3765,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bowl"
+          }
+        }
+      }
+    },
+    "Te quedan %lld, el día que quieras." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te queda %lld, el día que quieras."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Te quedan %lld, el día que quieras."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld left, any day you like."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld left, any day you like."
+                }
+              }
+            }
           }
         }
       }
@@ -2891,6 +3850,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Make the bed"
+          }
+        }
+      }
+    },
+    "Tenis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneakers"
+          }
+        }
+      }
+    },
+    "Toca los días en que sí lo hiciste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the days you did do it."
           }
         }
       }
@@ -2947,6 +3928,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All in good time"
+          }
+        }
+      }
+    },
+    "Todo el día" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All day"
           }
         }
       }
@@ -3137,6 +4129,28 @@
         }
       }
     },
+    "Tus datos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data"
+          }
+        }
+      }
+    },
+    "Tus datos siguen como estaban." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is just as it was."
+          }
+        }
+      }
+    },
     "Tus horas siguen guardadas. Puedes permitirlo en Ajustes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3225,6 +4239,17 @@
         }
       }
     },
+    "Una por día de uso. Se quedan las últimas cinco." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One per day of use. The last five are kept."
+          }
+        }
+      }
+    },
     "Una semana" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3254,6 +4279,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uses your approximate location, only when you open Today."
+          }
+        }
+      }
+    },
+    "Usar esta copia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this copy"
           }
         }
       }
@@ -3302,6 +4338,17 @@
         }
       }
     },
+    "Veces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times"
+          }
+        }
+      }
+    },
     "Ver el hábito %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3324,6 +4371,17 @@
         }
       }
     },
+    "Volver al %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to %@"
+          }
+        }
+      }
+    },
     "Volverás a como estaba todo el %@. Lo que marcaste después no aparecerá." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3331,6 +4389,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything goes back to how it was on %@. Anything you marked after that won’t show up."
+          }
+        }
+      }
+    },
+    "Volviste al %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re back to %@"
           }
         }
       }
@@ -3353,6 +4422,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It’s yours"
+          }
+        }
+      }
+    },
+    "Ya tienes lo de la copia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You now have what was in the copy"
           }
         }
       }
@@ -3528,6 +4608,17 @@
         }
       }
     },
+    "¿Cuántas veces al día?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many times a day?"
+          }
+        }
+      }
+    },
     "¿Después de qué?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3623,6 +4714,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use the copy?"
+          }
+        }
+      }
+    },
+    "¿Volver a esta copia?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to this copy?"
+          }
+        }
+      }
+    },
+    "Última copia: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last copy: %@"
+          }
+        }
+      }
+    },
+    "Última copia: hoy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last copy: today"
           }
         }
       }

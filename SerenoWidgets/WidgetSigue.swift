@@ -54,15 +54,20 @@ private struct VistaSigue: View {
             if let siguiente = resumen.siguiente {
                 Button(intent: Marcar(siguiente, en: resumen.dia)) {
                     HStack(spacing: 6) {
-                        Text("Hecho").texto(16, .semibold)
-                        Check(15)
+                        if let avance = siguiente.avance {
+                            Text(avance).texto(16, .semibold)
+                            Image(systemName: "plus").font(.system(size: 14, weight: .bold))
+                        } else {
+                            Text("Hecho").texto(16, .semibold)
+                            Check(15)
+                        }
                     }
                     .foregroundStyle(paleta.sobreHecho)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(paleta.hecho, in: .rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Marcar \(siguiente.nombre) como hecho")
+                .accessibilityLabel(siguiente.meta > 1 ? "Sumar una a \(siguiente.nombre)" : "Marcar \(siguiente.nombre) como hecho")
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -82,7 +87,7 @@ private struct VistaSigue: View {
                 }
                 .buttonStyle(.plain)
             }
-            .accessibilityLabel("Marcar \(siguiente.nombre) como hecho")
+            .accessibilityLabel(siguiente.meta > 1 ? "Sumar una a \(siguiente.nombre)" : "Marcar \(siguiente.nombre) como hecho")
         } else {
             // Nada que marcar: el check sin aro, que ya no invita a tocar.
             ZStack {

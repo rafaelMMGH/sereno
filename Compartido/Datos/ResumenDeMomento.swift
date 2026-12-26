@@ -8,6 +8,12 @@ struct ResumenDeMomento: Hashable, Sendable {
         var hecha: Bool
         /// Vacía si es solo por hoy.
         let semana: [Huella]
+        /// Las veces que van y las que son.
+        var cuenta = 0
+        var meta = 1
+
+        /// «2 de 6», si es de varias veces.
+        var avance: String? { meta > 1 ? String(localized: "\(cuenta) de \(meta)") : nil }
     }
 
     let dia: Dia
@@ -23,7 +29,7 @@ struct ResumenDeMomento: Hashable, Sendable {
     init(_ actividades: [Actividad], fecha: Date) {
         let dia = Dia(fecha: fecha), momento = Momento.actual(fecha)
         self.init(dia: dia, momento: momento, cosas: Lista(actividades, momento: momento, dia: dia).todas.map {
-            Cosa(id: $0.id, nombre: $0.nombre, hecha: $0.hecha(dia), semana: $0.esHabito ? $0.semana(hasta: dia) : [])
+            Cosa(id: $0.id, nombre: $0.nombre, hecha: $0.hecha(dia), semana: $0.esHabito ? $0.semana(hasta: dia) : [], cuenta: $0.cuenta(dia), meta: $0.meta(dia))
         })
     }
 

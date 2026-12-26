@@ -68,7 +68,7 @@ enum Deposito {
     }
 
     static func contenedor(_ archivo: URL) throws -> ModelContainer {
-        let esquema = Schema(versionedSchema: EsquemaV1.self)
+        let esquema = Schema(versionedSchema: EsquemaV2.self)
         return try ModelContainer(
             for: esquema, migrationPlan: PlanDeMigracion.self, configurations: ModelConfiguration(schema: esquema, url: archivo)
         )

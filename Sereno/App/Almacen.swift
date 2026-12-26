@@ -76,6 +76,40 @@ final class Almacen {
         contenedor = nuevo
     }
 
+    // MARK: Tus datos
+
+    var copias: Copias {
+        #if DEBUG
+        if !guarda { return Demostracion.copias(contenedor) }
+        #endif
+        return Deposito.copias
+    }
+
+    /// Lo de ahora en un archivo aparte. Quien lo pide lo borra.
+    func exportar() throws -> URL {
+        let archivo = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).sereno")
+        #if DEBUG
+        if !guarda {
+            try Demostracion.guardar(contenedor, en: archivo)
+            return archivo
+        }
+        #endif
+        try Copias.copiar(de: Deposito.enUso, a: archivo)
+        return archivo
+    }
+
+    /// Cambia todo por lo de esa copia y guarda aparte lo que había.
+    func volver(a copia: URL) throws {
+        let discos = FileManager.default, copias = copias
+        let ahora = try exportar()
+        defer { try? discos.removeItem(at: ahora) }
+        try Copias.abrir(copia) { try Diario(contexto: contenedor.mainContext).reemplazar(con: $0) }
+        // Al final: la copia a la que se vuelve puede ser la que estaba aquí.
+        try discos.createDirectory(at: copias.carpeta, withIntermediateDirectories: true)
+        try? discos.removeItem(at: copias.deAntes)
+        try discos.moveItem(at: ahora, to: copias.deAntes)
+    }
+
     // MARK: Rescate
 
     var ultimaCopia: Copia? {

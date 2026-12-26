@@ -17,7 +17,7 @@ final class AvisoAbierto: UIViewController, UNNotificationContentExtension {
         else { return }
         contenedor = abierto
         Agenda.retiraLosViejos = false
-        let faltan = Lista(actividades, momento: momento, dia: dia).todas.filter { !$0.hecha(dia) }
+        let faltan = Lista(actividades, momento: momento, dia: dia).todas.filter { $0.momento == momento && !$0.hecha(dia) }
         let vista = UIHostingController(rootView: LoQueFalta(
             titulo: notification.request.content.title, actividades: faltan, dia: dia,
             diario: Diario(contexto: abierto.mainContext)
@@ -79,6 +79,9 @@ private struct LoQueFalta: View {
                 DibujoDeIcono(actividad.icono, 28)
                 Text(actividad.nombre).texto(17, .medium).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                if actividad.meta(dia) > 1, !hecha {
+                    Text("\(actividad.cuenta(dia)) de \(actividad.meta(dia))").texto(15).foregroundStyle(Tema.secundario)
+                }
                 Check(20).opacity(hecha ? 1 : 0)
             }
             .padding(.horizontal, 18)

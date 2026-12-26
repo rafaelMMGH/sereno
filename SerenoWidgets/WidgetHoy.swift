@@ -120,7 +120,7 @@ private struct Mediano: View {
                     .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                if cosa.hecha { Check(15) }
+                if cosa.hecha { Check(15) } else if let avance = cosa.avance { Text(avance).texto(13).lineLimit(1).fixedSize() }
             }
             .padding(.horizontal, 11)
             .frame(maxWidth: .infinity, maxHeight: 46)
@@ -143,7 +143,7 @@ private struct Grande: View {
                             .texto(16, .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                        if cosa.hecha { Check(15) }
+                        if cosa.hecha { Check(15) } else if let avance = cosa.avance { Text(avance).texto(14).lineLimit(1).fixedSize() }
                         Spacer(minLength: 4)
                         if !cosa.semana.isEmpty { Barritas(semana: cosa.semana) }
                     }
@@ -171,7 +171,7 @@ private struct BotonDeCosa<Etiqueta: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(cosa.nombre)
-        .accessibilityValue(cosa.hecha ? "Hecha" : "Sin hacer")
+        .accessibilityValue(cosa.hecha ? String(localized: "Hecha") : cosa.avance ?? String(localized: "Sin hacer"))
     }
 }
 

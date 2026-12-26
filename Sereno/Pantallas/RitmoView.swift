@@ -15,8 +15,8 @@ struct RitmoView: View {
 
     private var registros: [Registro] {
         Momento.allCases.flatMap { momento in
-            actividades.filter { $0.esHabito && $0.momento == momento }.map { Registro($0, hoy: hoy) }
-        }
+            actividades.filter { $0.esHabito && !$0.todoElDia && $0.momento == momento }.map { Registro($0, hoy: hoy) }
+        } + actividades.filter { $0.esHabito && $0.todoElDia }.map { Registro($0, hoy: hoy) }
     }
 }
 
@@ -49,7 +49,7 @@ private struct ContenidoDeRitmo: View {
     }
 
     private var ritmo: Ritmo { Ritmo(registros, rango: rango, hoy: hoy) }
-    private var deLaEtapa: [Registro] { etapa == nil ? registros : registros.filter { $0.momento == etapa } }
+    private var deLaEtapa: [Registro] { etapa == nil ? registros : registros.filter { $0.todoElDia || $0.momento == etapa } }
     /// Si se quitó mientras se veía, se vuelve a todos.
     private var visto: Registro? { registros.first { $0.id == viendo } }
 
@@ -377,21 +377,26 @@ private struct ContenidoDeRitmo: View {
                 Text("Toca uno para verlo en la gráfica.").texto(14).foregroundStyle(Tema.gris).padding(.horizontal, 4)
             }
             ForEach(Momento.allCases.filter { etapa == nil || etapa == $0 }) { momento in
-                let suyos = registros.filter { $0.momento == momento }
+                let suyos = registros.filter { !$0.todoElDia && $0.momento == momento }
                 if !suyos.isEmpty { grupo(momento, suyos, ritmo, ver: ver) }
             }
+            let deTodoElDia = registros.filter(\.todoElDia)
+            if !deTodoElDia.isEmpty { grupo(nil, deTodoElDia, ritmo, ver: ver) }
         }
     }
 
-    private func grupo(_ momento: Momento, _ suyos: [Registro], _ ritmo: Ritmo, ver: @escaping (Registro) -> Void) -> some View {
+    /// Sin momento, lo de todo el día.
+    private func grupo(_ momento: Momento?, _ suyos: [Registro], _ ritmo: Ritmo, ver: @escaping (Registro) -> Void) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image(Paisaje(momento: momento, fase: Luna.fase(.now)).icono)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: 26, height: 26)
-                    .accessibilityHidden(true)
-                Text(momento.nombre).texto(15, .semibold).accessibilityAddTraits(.isHeader)
+                if let momento {
+                    Image(Paisaje(momento: momento, fase: Luna.fase(.now)).icono)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 26, height: 26)
+                        .accessibilityHidden(true)
+                }
+                Text(momento?.nombre ?? String(localized: "Todo el día")).texto(15, .semibold).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if !ritmo.sinMarcas, let porCiento = ritmo.cuenta(suyos).porCiento {
                     Text("\(porCiento)%").texto(15, .semibold)
@@ -458,9 +463,10 @@ private struct ContenidoDeRitmo: View {
     /// Lo que se dice en palabras cuando no hay un avance que dibujar.
     private func nota(_ registro: Registro, _ ritmo: Ritmo) -> String? {
         if let pausa = registro.enPausa { return pausa }
-        if registro.hechos.isEmpty { return String(localized: "Aún sin marcar") }
+        if registro.hechos.isEmpty, registro.partes.isEmpty { return String(localized: "Aún sin marcar") }
         if rango == .dia {
-            guard registro.hecho(ritmo.hoy) else { return registro.toca(ritmo.hoy) ? String(localized: "Sin marcar") : String(localized: "Hoy descansa") }
+            let huella = registro.huella(ritmo.hoy)
+            guard huella == .hecha else { return huella == .descanso ? String(localized: "Hoy descansa") : huella.nombre }
             return registro.marcadaHoy.map { Espera.aLas($0, completa: true).conMayuscula } ?? String(localized: "Hecha")
         }
         return ritmo.cuenta(registro).tocaban == 0 ? String(localized: "Nada que contar aún") : nil

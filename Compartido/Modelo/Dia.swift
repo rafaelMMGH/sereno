@@ -38,10 +38,35 @@ struct Dia: Hashable, Comparable, Sendable {
         return Dia(clave: Self.clave(calendario.dateComponents([.year, .month, .day], from: fecha)))
     }
 
+    /// El día 1 del mes que queda a esos meses.
+    func primeroDelMes(sumando meses: Int = 0) -> Dia {
+        let calendario = Calendar.sereno
+        let primero = calendario.date(byAdding: .day, value: 1 - numero, to: mediodia)!
+        return Dia(clave: Self.clave(calendario.dateComponents([.year, .month, .day], from: calendario.date(byAdding: .month, value: meses, to: primero)!)))
+    }
+
+    /// Todos los de su mes.
+    var suMes: [Dia] {
+        let primero = primeroDelMes()
+        return (0..<Calendar.sereno.range(of: .day, in: .month, for: mediodia)!.count).map(primero.sumando)
+    }
+
+    /// 22
+    var numero: Int { Int(clave.suffix(2))! }
+
+    /// «diciembre»
+    var mes: String { texto("LLLL", "LLLL") }
+
+    /// «Diciembre 2026»
+    var mesYAnio: String { texto("LLLL yyyy", "LLLLyyyy").conMayuscula }
+
     var diaDeSemana: DiaDeSemana {
         // Calendar cuenta desde el domingo (1); aquí la semana empieza en lunes (0).
         DiaDeSemana(rawValue: (Calendar.sereno.component(.weekday, from: mediodia) + 5) % 7)!
     }
+
+    /// El primer día de su semana.
+    var lunes: Dia { sumando(-diaDeSemana.rawValue) }
 
     /// Los siete días que terminan en este, del más antiguo al más reciente.
     var ultimosSiete: [Dia] {
@@ -59,6 +84,9 @@ struct Dia: Hashable, Comparable, Sendable {
 
     /// «lunes 21», «Monday, Dec 21»
     var corto: String { texto("EEEE d", "EEEEMMMd") }
+
+    /// «lunes 30 de noviembre», «Monday, November 30»
+    var largo: String { texto("EEEE d 'de' MMMM", "EEEEMMMMd") }
 
     static func < (a: Dia, b: Dia) -> Bool { a.clave < b.clave }
 

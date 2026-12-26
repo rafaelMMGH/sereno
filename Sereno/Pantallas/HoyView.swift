@@ -23,7 +23,7 @@ struct HoyView: View {
     /// Lo que cuenta hoy: los hábitos, aunque descansen, y lo que es solo de hoy.
     private var vigentes: [Actividad] { actividades.filter { $0.esHabito || $0.toca(hoy) } }
     private var enBlanco: Bool { vigentes.isEmpty }
-    private var sinNada: Bool { !vigentes.contains { $0.momento == momento } }
+    private var sinNada: Bool { !vigentes.contains { $0.sale(en: momento) } }
 
     var body: some View {
         let lista = lista(momento)
@@ -66,9 +66,9 @@ struct HoyView: View {
         return Dictionary(uniqueKeysWithValues: pendientes.map { ($0.actividad.id, $0.fecha) })
     }
 
-    private func marcar(_ actividad: Actividad, _ hecha: Bool) {
+    private func marcar(_ actividad: Actividad, _ adelante: Bool) {
         do {
-            try Diario(contexto: contexto).marcar(actividad, hecha: hecha, en: hoy)
+            try Diario(contexto: contexto).avanzar(actividad, adelante, en: hoy)
         } catch {
             fallo = true
         }

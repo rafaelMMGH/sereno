@@ -32,7 +32,8 @@ struct PlanDeAvisos: Sendable {
     init(_ actividades: [Actividad], ajustes: AjustesDeAvisos, ahora: Date) {
         let hoy = Dia(fecha: ahora)
         let faltan = Dictionary(uniqueKeysWithValues: Momento.allCases.map { momento in
-            (momento, Lista(actividades, momento: momento, dia: hoy).todas.filter { !$0.hecha(hoy) })
+            // Lo de todo el día se avisa una sola vez, con lo de la noche.
+            (momento, Lista(actividades, momento: momento, dia: hoy).todas.filter { $0.momento == momento && !$0.hecha(hoy) })
         })
         vigentes = Set(Momento.allCases.filter { !faltan[$0]!.isEmpty }.map { Aviso.id($0, hoy) })
             .union(faltan.values.joined().map { Aviso.id(espera: $0.id, hoy) })
@@ -66,7 +67,7 @@ struct PlanDeAvisos: Sendable {
                 // Lo de otros días aún no se ha hecho: basta con saber si toca.
                 let quedan = d == 0 ? faltan[momento]! : (delMomento[momento] ?? []).filter { $0.toca(dia) }
                 if quedan.isEmpty {
-                    let hizoAlgo = d == 0 && !Lista(actividades, momento: momento, dia: hoy).todas.isEmpty
+                    let hizoAlgo = d == 0 && !Lista(actividades, momento: momento, dia: hoy).todas.allSatisfy { $0.momento != momento }
                     guard hizoAlgo, !ajustes.soloSiFalta else { continue }
                 }
                 avisos.append(Aviso(
@@ -105,7 +106,7 @@ struct Espera {
         actividades.compactMap { actividad in
             guard let minutos = actividad.espera, minutos > 0, let id = actividad.despuesDe,
                   let ancla = actividades.first(where: { $0.id == id }),
-                  let cuando = ancla.marcas.first(where: { $0.dia == dia.clave })?.cuando
+                  let cuando = ancla.marcas.first(where: { $0.dia == dia.clave && $0.completa })?.cuando
             else { return nil }
             let fecha = cuando.addingTimeInterval(TimeInterval(minutos * 60))
             // Si el día termina antes, ya no viene al caso.
