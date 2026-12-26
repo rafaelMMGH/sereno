@@ -21,8 +21,10 @@ enum Luna {
     static func dibujo(_ fase: Double) -> Int { Int((fase * 8).rounded()) % 8 }
 
     static let nombres = [
-        "Luna nueva", "Luna creciente", "Cuarto creciente", "Creciente gibosa",
-        "Luna llena", "Menguante gibosa", "Cuarto menguante", "Luna menguante",
+        String(localized: "Luna nueva"), String(localized: "Luna creciente"),
+        String(localized: "Cuarto creciente"), String(localized: "Creciente gibosa"),
+        String(localized: "Luna llena"), String(localized: "Menguante gibosa"),
+        String(localized: "Cuarto menguante"), String(localized: "Luna menguante"),
     ]
 
     /// Desde el sur se ve al revés: crece del otro lado. Sin saber dónde está el teléfono, basta con su región.

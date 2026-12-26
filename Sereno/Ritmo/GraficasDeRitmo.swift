@@ -41,7 +41,7 @@ struct GraficaDeColumnas: View {
         .compositingGroup()
         .opacity(tocada == nil || elegida ? 1 : 0.42)
         .accessibilityLabel(columna.nombre)
-        .accessibilityValue(columna.cuenta.tocaban == 0 ? "Nada que contar" : "\(columna.cuenta.hechas) de \(columna.cuenta.tocaban)")
+        .accessibilityValue(columna.cuenta.tocaban == 0 ? String(localized: "Nada que contar") : columna.cuenta.texto)
         .accessibilityAddTraits(elegida ? .isSelected : [])
     }
 
@@ -105,7 +105,7 @@ struct FichasDeLaSemana: View {
                         .frame(maxWidth: 42)
                         .aspectRatio(1, contentMode: .fit)
                         .overlay { ficha(huella, esHoy: dia == hoy) }
-                    Text(dia == hoy ? "Hoy" : FechaCivil.semana(dia).inicial)
+                    Text(dia == hoy ? String(localized: "Hoy") : FechaCivil.semana(dia).inicial)
                         .texto(13, dia == hoy ? .bold : .medium)
                         .foregroundStyle(dia == hoy ? Tema.tinta : Tema.gris)
                         .lineLimit(1)
@@ -113,7 +113,7 @@ struct FichasDeLaSemana: View {
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(dia == hoy ? "Hoy" : FechaCivil.semana(dia).nombre.conMayuscula)
+                .accessibilityLabel(dia == hoy ? String(localized: "Hoy") : FechaCivil.semana(dia).nombre.conMayuscula)
                 .accessibilityValue(huella.nombre)
             }
         }
@@ -170,7 +170,7 @@ struct CalendarioDelHabito: View {
 
     private func cuadro(_ dia: Int) -> some View {
         let huella = registro.huella(dia)
-        return Text("\(FechaCivil(dia).dia)")
+        return Text(verbatim: "\(FechaCivil(dia).dia)")
             .texto(14, .semibold)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -220,7 +220,7 @@ struct RejillaDeHoy: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 6, alignment: .top)], spacing: 14) {
             ForEach(registros) { registro in
                 let huella = registro.huella(hoy)
-                let estado = registro.enPausa != nil ? "En pausa" : huella.nombre
+                let estado = registro.enPausa != nil ? String(localized: "En pausa") : huella.nombre
                 Button { ver(registro) } label: {
                     VStack(spacing: 6) {
                         ObjetoEnDisco(objeto: registro.objeto, disco: 46, lado: 38, fondo: Tema.discoDeRitmo)
@@ -248,7 +248,9 @@ extension Tema {
 }
 
 extension Huella {
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .hecha: "Hecha"
         case .pendiente: "Sin marcar"

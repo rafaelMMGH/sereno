@@ -33,10 +33,9 @@ struct ResumenDeMomento: Hashable, Sendable {
 
     var estado: String {
         switch (cosas.isEmpty, faltan) {
-        case (true, _): "Nada por ahora"
-        case (_, 0): "Todo listo"
-        case (_, 1): "Queda 1"
-        default: "Quedan \(faltan)"
+        case (true, _): String(localized: "Nada por ahora")
+        case (_, 0): String(localized: "Todo listo")
+        default: String(localized: "Quedan \(faltan)")
         }
     }
 

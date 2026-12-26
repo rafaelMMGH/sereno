@@ -21,15 +21,15 @@ final class Avisador: NSObject {
                 identifier: id, title: titulo, options: abre ? .foreground : [], icon: .init(systemImageName: icono)
             )
         }
-        let abrir = accion(Accion.abrir, "Abrir Sereno", "arrow.up.right", abre: true)
+        let abrir = accion(Accion.abrir, String(localized: "Abrir Sereno"), "arrow.up.right", abre: true)
         centro.setNotificationCategories([
             UNNotificationCategory(
                 identifier: Aviso.Tipo.momento.rawValue,
-                actions: [abrir, accion(Accion.silenciar, "Hoy ya no avisar", "bell.slash")], intentIdentifiers: []
+                actions: [abrir, accion(Accion.silenciar, String(localized: "Hoy ya no avisar"), "bell.slash")], intentIdentifiers: []
             ),
             UNNotificationCategory(
                 identifier: Aviso.Tipo.espera.rawValue,
-                actions: [accion(Accion.hecha, "Marcar como hecho", "checkmark"), abrir], intentIdentifiers: []
+                actions: [accion(Accion.hecha, String(localized: "Marcar como hecho"), "checkmark"), abrir], intentIdentifiers: []
             ),
         ])
     }

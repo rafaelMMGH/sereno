@@ -15,7 +15,9 @@ enum Etapa: Int, CaseIterable, Identifiable, Sendable {
 
     var id: Int { rawValue }
 
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .empezando: "Empezando"
         case .tomandoForma: "Tomando forma"
@@ -47,8 +49,8 @@ extension Actividad {
 
     /// «40 veces desde el 12 de octubre»
     var resumenDeVeces: String {
-        guard let primera = marcas.map({ Dia(clave: $0.dia) }).min() else { return "Aún sin marcar" }
-        return "\(veces) \(veces == 1 ? "vez" : "veces") desde el \(primera.diaYMes)"
+        guard let primera = marcas.map({ Dia(clave: $0.dia) }).min() else { return String(localized: "Aún sin marcar") }
+        return String(localized: "\(veces) veces desde el \(primera.diaYMes)")
     }
 
     /// Las últimas semanas, de lunes a domingo; la de hoy es la última.
@@ -87,43 +89,48 @@ extension Actividad {
     /// «En pausa hasta el martes 29» y cómo vuelve.
     func textoDePausa(_ pausa: Pausa, hoy: Dia) -> (titulo: String, detalle: String) {
         guard let vuelve = pausa.vuelve.map(Dia.init(clave:)) else {
-            return ("En pausa", "Vuelve cuando tú quieras.")
+            return (String(localized: "En pausa"), String(localized: "Vuelve cuando tú quieras."))
         }
         // Lejos, el número del día solo no basta.
         let cuando = vuelve <= hoy.sumando(7) ? vuelve.corto : vuelve.diaYMes
-        let inicio = dias.contains(vuelve.diaDeSemana.rawValue) ? "Ese día" : "Después"
-        return ("En pausa hasta el \(cuando)", "\(inicio) vuelve solo a tu \(momento.nombre.conMinuscula).")
+        let suyo = momento.nombre.conMinuscula
+        return (
+            String(localized: "En pausa hasta el \(cuando)"),
+            dias.contains(vuelve.diaDeSemana.rawValue)
+                ? String(localized: "Ese día vuelve solo a tu \(suyo).")
+                : String(localized: "Después vuelve solo a tu \(suyo).")
+        )
     }
 
     /// Lo que se pierde al quitarlo.
     var avisoAlQuitar: String {
         switch veces {
-        case 0: "Se borra y no se puede recuperar."
-        case 1: "Se borra con la vez que lo marcaste y no se puede recuperar."
-        default: "Se borra con sus \(veces) veces y no se puede recuperar."
+        case 0: String(localized: "Se borra y no se puede recuperar.")
+        case 1: String(localized: "Se borra con la vez que lo marcaste y no se puede recuperar.")
+        default: String(localized: "Se borra con sus \(veces) veces y no se puede recuperar.")
         }
     }
 
     /// «De noche, después de lavarme los dientes» o «De noche, 1 h después de…»
     func descripcion(ancla: Actividad?) -> String {
         var texto = switch momento {
-        case .manana: "Por la mañana"
-        case .tarde: "Por la tarde"
-        case .noche: "De noche"
+        case .manana: String(localized: "Por la mañana")
+        case .tarde: String(localized: "Por la tarde")
+        case .noche: String(localized: "De noche")
         }
         if let ancla {
-            let espera = espera.map { Espera.tiempo($0) + " " } ?? ""
-            texto += ", \(espera)después de \(ancla.nombre.conMinuscula)"
+            texto = if let espera {
+                String(localized: "\(texto), \(Espera.tiempo(espera)) después de \(ancla.nombre.enFrase)")
+            } else {
+                String(localized: "\(texto), después de \(ancla.nombre.enFrase)")
+            }
         }
         let tocan = DiaDeSemana.allCases.filter { dias.contains($0.rawValue) }
         let descansa = DiaDeSemana.allCases.filter { !dias.contains($0.rawValue) }
-        func lista(_ nombres: [String]) -> String {
-            nombres.formatted(.list(type: .and).locale(Locale(identifier: "es_MX")))
-        }
         switch descansa.count {
         case 0: break
-        case 1, 2: texto += ". Todos los días menos los " + lista(descansa.map(\.plural))
-        default: texto += ". " + lista(tocan.map(\.nombre)).conMayuscula
+        case 1, 2: texto = String(localized: "\(texto). Todos los días menos los \(descansa.map(\.plural).enLista)")
+        default: texto += ". " + tocan.map(\.nombre).enLista.conMayuscula
         }
         return texto
     }

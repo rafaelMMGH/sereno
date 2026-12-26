@@ -19,7 +19,7 @@ struct ResumenDelDiaView: View {
                     Text("Resumen del día")
                         .texto(28, .semibold)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Hiciste \(hechas) de \(todas.count) \(todas.count == 1 ? "cosa" : "cosas").")
+                    Text("Hiciste \(hechas) de \(todas.count) cosas.")
                         .texto(15)
                         .foregroundStyle(Tema.secundario)
                 }

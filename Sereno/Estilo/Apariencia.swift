@@ -8,7 +8,9 @@ enum Apariencia: String, CaseIterable, Identifiable {
     static let clave = "apariencia"
 
     var id: Self { self }
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .claro: "Claro"
         case .oscuro: "Oscuro"

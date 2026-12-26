@@ -110,7 +110,7 @@ struct BienvenidaView: View {
 
 private extension View {
     /// El título ya va grande en la pantalla; este queda para el botón de volver y VoiceOver.
-    func conTituloOculto(_ titulo: String) -> some View {
+    func conTituloOculto(_ titulo: LocalizedStringKey) -> some View {
         navigationTitle(titulo)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
@@ -120,8 +120,8 @@ private extension View {
 
 /// El título de un paso, con una línea que lo explica.
 private struct Encabezado: View {
-    let titulo: String
-    let texto: String
+    let titulo: LocalizedStringKey
+    let texto: LocalizedStringKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

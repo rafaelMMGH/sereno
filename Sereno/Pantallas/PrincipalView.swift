@@ -9,7 +9,7 @@ enum Ruta: Hashable {
 enum Pestana: Int, CaseIterable {
     case hoy, ritmo
 
-    var nombre: String { self == .hoy ? "Hoy" : "Ritmo" }
+    var nombre: String { self == .hoy ? String(localized: "Hoy") : String(localized: "Ritmo") }
     var icono: String { self == .hoy ? "checkmark.circle.fill" : "chart.bar.fill" }
 }
 
@@ -199,7 +199,7 @@ struct PrincipalView: View {
     private func avisar(_ nombre: String, en otro: Momento) {
         pestana = .hoy
         guard otro != momento else { return }
-        let texto = "«\(nombre)» quedó en \(otro.nombre)."
+        let texto = String(localized: "«\(nombre)» quedó en \(otro.nombre).")
         aviso = texto
         AccessibilityNotification.Announcement(texto).post()
     }

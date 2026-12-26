@@ -5,7 +5,7 @@
          <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="5E0000000000000000000008" BuildableName="Sereno.app" BlueprintName="Sereno" ReferencedContainer="container:Sereno.xcodeproj"/></BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
-   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES" language="es" region="MX">
       <Testables>
          <TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="5E0000000000000000000009" BuildableName="SerenoTests.xctest" BlueprintName="SerenoTests" ReferencedContainer="container:Sereno.xcodeproj"/></TestableReference>
       </Testables>

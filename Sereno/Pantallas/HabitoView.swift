@@ -212,7 +212,7 @@ struct HabitoView: View {
         .background(Tema.superficie, in: .rect(cornerRadius: 26))
     }
 
-    private func accion(_ titulo: String, _ peso: Font.Weight, _ color: Color, _ hacer: @escaping () throws -> Void) -> some View {
+    private func accion(_ titulo: LocalizedStringKey, _ peso: Font.Weight, _ color: Color, _ hacer: @escaping () throws -> Void) -> some View {
         Button {
             do { try withAnimation { try hacer() } } catch { fallo = true }
         } label: {

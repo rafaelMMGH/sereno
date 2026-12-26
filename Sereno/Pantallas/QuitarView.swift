@@ -18,7 +18,7 @@ struct QuitarView: View {
                     Text("¿Eliminar \(actividad.nombre)?")
                         .texto(20, .semibold)
                         .accessibilityAddTraits(.isHeader)
-                    Text(actividad.avisoAlQuitar + (sePuedePausar ? " Si solo quieres parar un tiempo, mejor ponlo en pausa." : ""))
+                    Text(actividad.avisoAlQuitar + (sePuedePausar ? " " + String(localized: "Si solo quieres parar un tiempo, mejor ponlo en pausa.") : ""))
                         .texto(15)
                         .foregroundStyle(Tema.secundario)
                         .padding(.top, 8)

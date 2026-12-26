@@ -70,16 +70,18 @@ struct FotoDeHabito: Sendable {
             id: actividad.id,
             nombre: actividad.nombre,
             semanas: actividad.cuadricula(semanas: 4, hoy: hoy),
-            detalle: actividad.pausa(en: hoy) != nil ? "En pausa"
-                : actividad.veces == 0 ? "Aún sin marcar"
-                : actividad.veces == 1 ? "1 vez" : "\(actividad.veces) veces"
+            detalle: actividad.pausa(en: hoy) != nil ? String(localized: "En pausa")
+                : actividad.veces == 0 ? String(localized: "Aún sin marcar") : String(localized: "\(actividad.veces) veces")
         )
     }
 
     static var ejemplo: FotoDeHabito {
         let dias: [Cuadro] = "1110110111101011111101".map { $0 == "1" ? .hecho : .sinHacer }
             + [.hoy] + Array(repeating: .fuera, count: 5)
-        return FotoDeHabito(id: UUID(), nombre: "Leer", semanas: (0..<4).map { Array(dias[$0 * 7..<$0 * 7 + 7]) }, detalle: "40 veces")
+        return FotoDeHabito(
+            id: UUID(), nombre: String(localized: "Leer"),
+            semanas: (0..<4).map { Array(dias[$0 * 7..<$0 * 7 + 7]) }, detalle: String(localized: "\(40) veces")
+        )
     }
 }
 

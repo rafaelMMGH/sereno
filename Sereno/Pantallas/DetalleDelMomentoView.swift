@@ -68,8 +68,8 @@ struct DetalleDelMomentoView: View {
     }
 
     private func nota(_ actividad: Actividad) -> String? {
-        if let espera = esperas[actividad.id] { return "Aviso \(Espera.aLas(espera))" }
-        return actividad.esHabito ? nil : "Solo por hoy"
+        if let espera = esperas[actividad.id] { return String(localized: "Aviso \(Espera.aLas(espera))") }
+        return actividad.esHabito ? nil : String(localized: "Solo por hoy")
     }
 }
 

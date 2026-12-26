@@ -37,6 +37,8 @@ enum Demostracion {
         )
     }
 
+    private static func ejemplo(_ espanol: String, _ ingles: String) -> String { Idioma.actual == .espanol ? espanol : ingles }
+
     static func contenedor() throws -> ModelContainer {
         let contenedor = try vacio()
         let contexto = contenedor.mainContext
@@ -45,8 +47,8 @@ enum Demostracion {
         try diario.sembrarSiVacio(hoy: hoy)
         for actividad in try contexto.fetch(FetchDescriptor<Actividad>()) {
             var dias = historial[actividad.momento]![actividad.orden]
-            if actividad.nombre == "Leer" { dias = leer }
-            if actividad.nombre == "Tender la cama" { dias = String(repeating: "1", count: 40) }
+            if actividad.icono == .libro { dias = leer }
+            if actividad.icono == .cama { dias = String(repeating: "1", count: 40) }
             for (i, d) in dias.enumerated() where d == "1" {
                 contexto.insert(Marca(dia: hoy.sumando(i - dias.count), actividad: actividad))
             }
@@ -55,9 +57,9 @@ enum Demostracion {
             }
         }
         let todas = try contexto.fetch(FetchDescriptor<Actividad>())
-        todas.first { $0.nombre == "Leer" }?.despuesDe = todas.first { $0.nombre == "Lavarme los dientes" && $0.momento == .noche }?.id
-        try diario.agregar("Comprar pan", momento: .manana, frecuencia: .soloHoy, hoy: hoy)
-        try diario.agregar("Llamar a mamá", momento: .tarde, frecuencia: .soloHoy, hoy: hoy)
+        todas.first { $0.icono == .libro }?.despuesDe = todas.first { $0.icono == .cepillo && $0.momento == .noche }?.id
+        try diario.agregar(ejemplo("Comprar pan", "Buy bread"), momento: .manana, frecuencia: .soloHoy, hoy: hoy)
+        try diario.agregar(ejemplo("Llamar a mamá", "Call Mom"), momento: .tarde, frecuencia: .soloHoy, hoy: hoy)
         if UserDefaults.standard.string(forKey: "caso") == "historia" { try conHistoria(diario, hoy) }
         // Con `-caso primerDia`: los mismos hábitos, recién creados y sin marcas.
         if UserDefaults.standard.string(forKey: "caso") == "primerDia" {
@@ -73,10 +75,10 @@ enum Demostracion {
     /// Con `-caso historia`: 17 hábitos y más de seis meses de marcas con su hora, para ver Ritmo lleno. `-dias 420` da más de un año.
     private static func conHistoria(_ diario: Diario, _ hoy: Dia) throws {
         let contexto = diario.contexto
-        try diario.agregar("Tomar vitaminas", momento: .manana, frecuencia: .diario, hoy: hoy)
-        try diario.agregar("Hacer ejercicio", momento: .tarde, frecuencia: .algunosDias([.lunes, .miercoles, .viernes]), hoy: hoy)
-        try diario.agregar("Regar las plantas", momento: .noche, frecuencia: .algunosDias([.jueves, .domingo]), hoy: hoy)
-        try diario.agregar("Dormir temprano", momento: .noche, frecuencia: .diario, hoy: hoy)
+        try diario.agregar(ejemplo("Tomar vitaminas", "Take vitamins"), momento: .manana, frecuencia: .diario, hoy: hoy)
+        try diario.agregar(ejemplo("Hacer ejercicio", "Work out"), momento: .tarde, frecuencia: .algunosDias([.lunes, .miercoles, .viernes]), hoy: hoy)
+        try diario.agregar(ejemplo("Regar las plantas", "Water the plants"), momento: .noche, frecuencia: .algunosDias([.jueves, .domingo]), hoy: hoy)
+        try diario.agregar(ejemplo("Dormir temprano", "Sleep early"), momento: .noche, frecuencia: .diario, hoy: hoy)
         let dias = max(UserDefaults.standard.integer(forKey: "dias"), 200)
         var semilla: UInt32 = 11
         func azar() -> Double {
@@ -93,7 +95,7 @@ enum Demostracion {
                 let cuando = dia.fecha(hora: hora + actividad.orden % 3, minuto: Int(azar() * 40) + 10)
                 contexto.insert(Marca(dia: dia, actividad: actividad, cuando: cuando))
             }
-            if actividad.nombre == "Estirarme" { try diario.pausar(actividad, hoy: hoy, vuelve: hoy.sumando(4)) }
+            if actividad.icono == .estirar { try diario.pausar(actividad, hoy: hoy, vuelve: hoy.sumando(4)) }
         }
     }
 

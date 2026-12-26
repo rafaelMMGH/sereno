@@ -86,7 +86,7 @@ private struct ContenidoDeRitmo: View {
             lector.scrollTo(Self.arriba, anchor: .top)
         }
         let cuenta = Ritmo(registros, rango: rango, hoy: hoy).cuenta(registro)
-        AccessibilityNotification.Announcement("\(registro.nombre), \(cuenta.hechas) de \(cuenta.tocaban)").post()
+        AccessibilityNotification.Announcement("\(registro.nombre), \(cuenta.texto)").post()
     }
 
     private func cambiar(_ hacer: () -> Void) {
@@ -120,7 +120,7 @@ private struct ContenidoDeRitmo: View {
         .carta(radio: 40)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rango.titulo)
-        .accessibilityValue((porCiento.map { "\($0) por ciento. " } ?? "") + ritmo.frase)
+        .accessibilityValue((porCiento.map { String(localized: "\($0) por ciento.") + " " } ?? "") + ritmo.frase)
     }
 
     // MARK: Tendencias
@@ -192,8 +192,8 @@ private struct ContenidoDeRitmo: View {
 
     /// Siempre cuatro: caben a lo ancho sin importar cuántos hábitos haya.
     private var etapas: some View {
-        HStack(spacing: 6) {
-            pastilla("Todos", nil)
+        Parejas {
+            pastilla(String(localized: "Todos"), nil)
             ForEach(Momento.allCases) { pastilla($0.nombre, $0) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -237,7 +237,7 @@ private struct ContenidoDeRitmo: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func flecha(_ icono: String, _ nombre: String, _ paso: Int) -> some View {
+    private func flecha(_ icono: String, _ nombre: LocalizedStringKey, _ paso: Int) -> some View {
         Button {
             let lista = deLaEtapa.contains { $0.id == viendo } ? deLaEtapa : registros
             guard let i = lista.firstIndex(where: { $0.id == viendo }) else { return }
@@ -254,9 +254,9 @@ private struct ContenidoDeRitmo: View {
         let estado = registro.huella(ritmo.hoy).nombre
         // Recién creado, «0 de 0» no dice nada.
         let enDias = rango != .dia && cuenta.tocaban > 0
-        let nota = Nota(registro.enPausa != nil ? "En pausa" : Etapa(veces: registro.veces).nombre)
+        let nota = Nota(registro.enPausa != nil ? String(localized: "En pausa") : Etapa(veces: registro.veces).nombre)
         let dato = HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(enDias ? "\(cuenta.hechas) de \(cuenta.tocaban)" : estado).texto(30, .bold)
+            Text(enDias ? cuenta.texto : estado).texto(30, .bold)
             if enDias { Text(cuenta.tocaban == 1 ? "día" : "días").texto(15, .medium).foregroundStyle(Tema.gris) }
         }
         return VStack(alignment: .leading, spacing: 0) {
@@ -278,8 +278,8 @@ private struct ContenidoDeRitmo: View {
     }
 
     private func hora(_ registro: Registro) -> String? {
-        if rango == .dia, let marcada = registro.marcadaHoy { return "Hoy \(Espera.aLas(marcada, completa: true))" }
-        return registro.horaHabitual.map { "Casi siempre \(Espera.aLas($0, completa: true))" }
+        if rango == .dia, let marcada = registro.marcadaHoy { return String(localized: "Hoy \(Espera.aLas(marcada, completa: true))") }
+        return registro.horaHabitual.map { String(localized: "Casi siempre \(Espera.aLas($0, completa: true))") }
     }
 
     @ViewBuilder
@@ -288,16 +288,16 @@ private struct ContenidoDeRitmo: View {
         GraficaDeColumnas(columnas: columnas, sinMarcas: ritmo.sinMarcas, tocada: $tocada)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         if ritmo.sinMarcas {
-            pie("Aquí verás tus días conforme los marques.")
+            pie(String(localized: "Aquí verás tus días conforme los marques."))
         } else if let columna = columnas.first(where: { $0.id == tocada }) {
-            pie("\(columna.nombre): \(columna.cuenta.hechas) de \(columna.cuenta.tocaban)")
+            pie("\(columna.nombre): \(columna.cuenta.texto)")
         } else if visto == nil {
             pie(cuenta(ritmo.cuenta(registros)))
         }
     }
 
     private func cuenta(_ cuenta: Cuenta) -> String {
-        cuenta.tocaban == 0 ? "Nada que contar aquí." : "Hiciste \(cuenta.hechas.formatted()) de \(cuenta.tocaban.formatted()) cosas."
+        cuenta.tocaban == 0 ? String(localized: "Nada que contar aquí.") : String(localized: "Hiciste \(cuenta.hechas) de \(cuenta.tocaban) cosas.")
     }
 
     private func pie(_ texto: String) -> some View {
@@ -360,7 +360,7 @@ private struct ContenidoDeRitmo: View {
         .contentShape(.rect(cornerRadius: 28))
     }
 
-    private func encabezado(_ titulo: String) -> some View {
+    private func encabezado(_ titulo: LocalizedStringKey) -> some View {
         Text(titulo)
             .texto(20, .bold)
             .accessibilityAddTraits(.isHeader)
@@ -430,7 +430,7 @@ private struct ContenidoDeRitmo: View {
                 if hechaHoy {
                     Check(16).foregroundStyle(Tema.enlace)
                 } else if nota == nil {
-                    Text("\(cuenta.hechas) de \(cuenta.tocaban)").texto(15).monospacedDigit().foregroundStyle(Tema.gris)
+                    Text(cuenta.texto).texto(15).monospacedDigit().foregroundStyle(Tema.gris)
                 }
             }
             .padding(.leading, 6)
@@ -443,7 +443,7 @@ private struct ContenidoDeRitmo: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(registro.nombre)
-        .accessibilityValue(nota ?? "\(cuenta.hechas) de \(cuenta.tocaban)")
+        .accessibilityValue(nota ?? cuenta.texto)
         .accessibilityHint("Lo muestra en la gráfica")
         .accessibilityAddTraits(elegida ? [.isButton, .isSelected] : .isButton)
     }
@@ -458,12 +458,12 @@ private struct ContenidoDeRitmo: View {
     /// Lo que se dice en palabras cuando no hay un avance que dibujar.
     private func nota(_ registro: Registro, _ ritmo: Ritmo) -> String? {
         if let pausa = registro.enPausa { return pausa }
-        if registro.hechos.isEmpty { return "Aún sin marcar" }
+        if registro.hechos.isEmpty { return String(localized: "Aún sin marcar") }
         if rango == .dia {
-            guard registro.hecho(ritmo.hoy) else { return registro.toca(ritmo.hoy) ? "Sin marcar" : "Hoy descansa" }
-            return registro.marcadaHoy.map { Espera.aLas($0, completa: true).conMayuscula } ?? "Hecha"
+            guard registro.hecho(ritmo.hoy) else { return registro.toca(ritmo.hoy) ? String(localized: "Sin marcar") : String(localized: "Hoy descansa") }
+            return registro.marcadaHoy.map { Espera.aLas($0, completa: true).conMayuscula } ?? String(localized: "Hecha")
         }
-        return ritmo.cuenta(registro).tocaban == 0 ? "Nada que contar aún" : nil
+        return ritmo.cuenta(registro).tocaban == 0 ? String(localized: "Nada que contar aún") : nil
     }
 }
 

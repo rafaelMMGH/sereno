@@ -5,7 +5,9 @@ enum Momento: String, CaseIterable, Codable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .manana: "Mañana"
         case .tarde: "Tarde"

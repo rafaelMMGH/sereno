@@ -2,11 +2,20 @@ import Foundation
 
 /// Lo que se va eligiendo en la bienvenida, antes de guardarlo.
 struct Eleccion: Equatable {
-    /// Lo que se ofrece para empezar.
+    /// Lo que se ofrece para empezar. Al elegirlas quedan escritas como están: después son de quien las eligió.
     static let sugeridas: [Momento: [String]] = [
-        .manana: ["Tender la cama", "Bañarme", "Desayunar", "Lavarme los dientes", "Tomar agua"],
-        .tarde: ["Comer", "Caminar 15 minutos", "Lavar los trastes", "Estirarme"],
-        .noche: ["Cenar", "Preparar la ropa", "Lavarme los dientes", "Leer"],
+        .manana: [
+            String(localized: "Tender la cama"), String(localized: "Bañarme"), String(localized: "Desayunar"),
+            String(localized: "Lavarme los dientes"), String(localized: "Tomar agua"),
+        ],
+        .tarde: [
+            String(localized: "Comer"), String(localized: "Caminar 15 minutos"),
+            String(localized: "Lavar los trastes"), String(localized: "Estirarme"),
+        ],
+        .noche: [
+            String(localized: "Cenar"), String(localized: "Preparar la ropa"),
+            String(localized: "Lavarme los dientes"), String(localized: "Leer"),
+        ],
     ]
 
     /// Lo que ya es parte del día: no se vuelve a ofrecer.

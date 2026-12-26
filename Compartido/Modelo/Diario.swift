@@ -168,9 +168,9 @@ struct Lista {
     /// Para los avisos. En Hoy lo dicen las líneas.
     static func estado(faltan: Int) -> String {
         switch faltan {
-        case 0: "Todo hecho. No hay nada más que mirar aquí."
-        case 1: "Queda 1, cuando puedas."
-        default: "Quedan \(faltan), a tu paso."
+        case 0: String(localized: "Todo hecho. No hay nada más que mirar aquí.")
+        case 1: String(localized: "Queda 1, cuando puedas.")
+        default: String(localized: "Quedan \(faltan), a tu paso.")
         }
     }
 }

@@ -42,10 +42,10 @@ private struct VistaSigue: View {
 
     private func pequeno(_ resumen: ResumenDeMomento, _ paleta: Paleta) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(resumen.siguiente == nil ? resumen.momento.nombre : "Sigue")
+            Text(resumen.siguiente == nil ? resumen.momento.nombre : String(localized: "Sigue"))
                 .texto(14)
                 .foregroundStyle(paleta.secundario)
-            Text(resumen.siguiente?.nombre ?? (resumen.cosas.isEmpty ? "Nada por ahora" : "Todo listo por ahora"))
+            Text(resumen.siguiente?.nombre ?? (resumen.cosas.isEmpty ? String(localized: "Nada por ahora") : String(localized: "Todo listo por ahora")))
                 .texto(18, .semibold)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)

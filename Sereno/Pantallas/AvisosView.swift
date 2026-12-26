@@ -198,7 +198,7 @@ struct AvisosView: View {
     /// Lo que falta hoy o, si ya no falta nada, como se vería al empezar el día.
     private func texto(_ momento: Momento) -> String {
         let todas = Lista(actividades, momento: momento, dia: hoy).todas
-        guard !todas.isEmpty else { return "Hoy no hay nada en este momento, así que no llegaría." }
+        guard !todas.isEmpty else { return String(localized: "Hoy no hay nada en este momento, así que no llegaría.") }
         let faltan = todas.filter { !$0.hecha(hoy) }
         return PlanDeAvisos.texto((faltan.isEmpty ? todas : faltan).map(\.nombre))
     }

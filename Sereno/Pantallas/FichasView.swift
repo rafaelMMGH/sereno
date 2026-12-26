@@ -77,7 +77,7 @@ struct FichasView: View {
                     .padding(.horizontal, 8)
                     .padding(.top, 8)
                     .onGeometryChange(for: CGFloat.self, of: \.size.height) { altoDeMomentos = $0 }
-                if let texto = aviso ?? (ensenaRegreso ? "Tócala en su órbita para regresarla." : nil) {
+                if let texto = aviso ?? (ensenaRegreso ? String(localized: "Tócala en su órbita para regresarla.") : nil) {
                     cartel(texto).padding(.top, altoDeMomentos + 10)
                 }
             }
@@ -163,9 +163,9 @@ struct FichasView: View {
         let media = tamanoDeLetra.isAccessibilitySize ? fila : Acomodo.pastillaMedia(pantalla)
         return actividades.map { actividad in
             let nota: String? = if let espera = esperas[actividad.id] {
-                "Aviso \(Espera.aLas(espera))"
+                String(localized: "Aviso \(Espera.aLas(espera))")
             } else {
-                actividad.esHabito ? nil : "Solo por hoy"
+                actividad.esHabito ? nil : String(localized: "Solo por hoy")
             }
             let texto = max(
                 Self.ancho(actividad.nombre, letra, .medium),
@@ -324,7 +324,7 @@ struct FichasView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private func pista(_ texto: String) -> some View {
+    private func pista(_ texto: LocalizedStringKey) -> some View {
         Text(texto).texto(15).foregroundStyle(Tema.gris)
     }
 
@@ -339,8 +339,8 @@ struct FichasView: View {
         }
     }
 
-    private func fuerte(_ texto: String) -> Text { Text(texto).foregroundStyle(Tema.tinta) }
-    private func tenue(_ texto: String) -> Text { Text(texto).foregroundStyle(Tema.gris) }
+    private func fuerte(_ texto: LocalizedStringKey) -> Text { Text(texto).foregroundStyle(Tema.tinta) }
+    private func tenue(_ texto: LocalizedStringKey) -> Text { Text(texto).foregroundStyle(Tema.gris) }
 
     private var despedida: Text {
         switch momento {

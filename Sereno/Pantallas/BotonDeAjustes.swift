@@ -67,7 +67,7 @@ struct BotonDeAjustes: View {
         .foregroundStyle(Tema.tinta)
     }
 
-    private func encabezado(_ texto: String) -> some View {
+    private func encabezado(_ texto: LocalizedStringKey) -> some View {
         Text(texto)
             .font(.system(size: 13, weight: .semibold))
             .padding(.horizontal, 6)
@@ -123,8 +123,8 @@ struct BotonDeAjustes: View {
                         Text("Apagados")
                     } else {
                         ViewThatFits(in: .horizontal) {
-                            Text(Self.lista(horas)).lineLimit(1).fixedSize()
-                            Text(prendidos.count == 1 ? "1 al día" : "\(prendidos.count) al día")
+                            Text(horas.enLista).lineLimit(1).fixedSize()
+                            Text("\(prendidos.count) al día")
                         }
                     }
                 }
@@ -136,9 +136,5 @@ struct BotonDeAjustes: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-
-    private static func lista(_ textos: [String]) -> String {
-        textos.formatted(.list(type: .and).locale(Locale(identifier: "es_MX")))
     }
 }

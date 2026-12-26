@@ -79,7 +79,7 @@ private struct Pequeno: View {
             .frame(height: 44, alignment: .bottom)
             .accessibilityHidden(true)
             Spacer(minLength: 8)
-            Text(resumen.cosas.isEmpty ? resumen.estado : "\(resumen.hechas) de \(resumen.cosas.count)")
+            Text(resumen.cosas.isEmpty ? resumen.estado : String(localized: "\(resumen.hechas) de \(resumen.cosas.count)"))
                 .texto(15)
                 .foregroundStyle(paleta.secundario)
         }
@@ -184,12 +184,12 @@ private struct Bloqueo: View {
 
     private var detalle: String {
         if let siguiente = resumen.siguiente { return siguiente.nombre }
-        return terminado && resumen.momento == .noche ? "Buenas noches" : "Todo a su paso"
+        return terminado && resumen.momento == .noche ? String(localized: "Buenas noches") : String(localized: "Todo a su paso")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(terminado ? "\(resumen.momento.nombre) lista" : resumen.estado)
+            Text(terminado ? String(localized: "\(resumen.momento.nombre) lista") : resumen.estado)
                 .font(.headline)
                 .foregroundStyle(paleta.tinta)
             Text(detalle)

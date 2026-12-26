@@ -6,7 +6,12 @@ enum Rango: String, CaseIterable, Identifiable, Sendable {
 
     var id: Self { self }
 
-    var nombre: String {
+    var nombre: String { String(localized: periodo) }
+
+    /// El título del puntaje.
+    var titulo: String { String(localized: puntaje) }
+
+    private var periodo: String.LocalizationValue {
         switch self {
         case .dia: "Diario"
         case .semana: "Semanal"
@@ -15,8 +20,7 @@ enum Rango: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// El título del puntaje.
-    var titulo: String {
+    private var puntaje: String.LocalizationValue {
         switch self {
         case .dia: "Tu ritmo de hoy"
         case .semana: "Tu ritmo de la semana"
@@ -91,19 +95,19 @@ struct Ritmo: Equatable, Sendable {
     var puntaje: Cuenta { cuenta(registros) }
 
     var frase: String {
-        if sinMarcas { return "Empieza con lo primero que marques." }
+        if sinMarcas { return String(localized: "Empieza con lo primero que marques.") }
         let total = puntaje
-        if rango == .dia { return total.tocaban == 0 ? "Hoy no te toca nada." : "Llevas \(total.hechas) de \(total.tocaban) hábitos." }
-        if total.hechas == 0 { return "Retoma cuando quieras." }
+        if rango == .dia { return total.tocaban == 0 ? String(localized: "Hoy no te toca nada.") : String(localized: "Llevas \(total.hechas) de \(total.tocaban) hábitos.") }
+        if total.hechas == 0 { return String(localized: "Retoma cuando quieras.") }
         let partes = Momento.allCases.compactMap { m in cuenta(registros.filter { $0.momento == m }).parte.map { (m, $0) } }
         let mejor = partes.max { $0.1 < $1.1 }!
         guard partes.count > 1, partes.count(where: { $0.1 == mejor.1 }) == 1 else {
-            return partes.count > 1 ? "Vas parejo todo el día." : "Hiciste \(total.hechas) de \(total.tocaban) cosas."
+            return partes.count > 1 ? String(localized: "Vas parejo todo el día.") : String(localized: "Hiciste \(total.hechas) de \(total.tocaban) cosas.")
         }
         return switch mejor.0 {
-        case .manana: "Tus mañanas van por delante."
-        case .tarde: "Tus tardes van por delante."
-        case .noche: "Tus noches van por delante."
+        case .manana: String(localized: "Tus mañanas van por delante.")
+        case .tarde: String(localized: "Tus tardes van por delante.")
+        case .noche: String(localized: "Tus noches van por delante.")
         }
     }
 
@@ -112,7 +116,7 @@ struct Ritmo: Equatable, Sendable {
     /// «19 dic 2026 – 25 dic 2026»
     var fechas: String {
         let fin = FechaCivil(dias.upperBound).completa
-        if rango == .dia { return FechaCivil.semana(hoy).nombre.conMayuscula + " " + fin }
+        if rango == .dia { return FechaCivil.semana(hoy).nombre.conMayuscula + (FechaCivil.mesPrimero ? ", " : " ") + fin }
         return dias.count == 1 ? fin : FechaCivil(dias.lowerBound).completa + " – " + fin
     }
 
@@ -151,7 +155,7 @@ struct Ritmo: Equatable, Sendable {
         dias.map { dia in
             let semana = FechaCivil.semana(dia)
             return dia == hoy
-                ? ("Hoy", "Hoy", dia...dia)
+                ? (String(localized: "Hoy"), String(localized: "Hoy"), dia...dia)
                 : (semana.inicial, "\(semana.nombre.conMayuscula) \(FechaCivil(dia).dia)", dia...dia)
         }
     }
@@ -162,7 +166,11 @@ struct Ritmo: Equatable, Sendable {
         return (0..<cuantas).map { i in
             let fin = hoy - 7 * (cuantas - 1 - i), inicio = max(fin - 6, dias.lowerBound)
             let a = FechaCivil(inicio), b = FechaCivil(fin)
-            return (inicio == fin ? "\(b.dia)" : "\(a.dia)–\(b.dia)", "Del \(a.mes == b.mes ? "\(a.dia)" : a.corta) al \(b.corta)", inicio...fin)
+            // El mes se dice una vez: «del 19 al 25 dic», «Dec 19 to 25».
+            let unMes = a.mes == b.mes
+            let del = unMes && !FechaCivil.mesPrimero ? "\(a.dia)" : a.corta
+            let al = unMes && FechaCivil.mesPrimero ? "\(b.dia)" : b.corta
+            return (inicio == fin ? "\(b.dia)" : "\(a.dia)–\(b.dia)", String(localized: "Del \(del) al \(al)"), inicio...fin)
         }
     }
 
@@ -173,8 +181,9 @@ struct Ritmo: Equatable, Sendable {
             let f = FechaCivil(inicio)
             var fin = inicio
             while fin < hoy, FechaCivil(fin + 1).mes == f.mes { fin += 1 }
-            let deOtroAnio = f.anio == FechaCivil(hoy).anio ? "" : " de \(f.anio)"
-            tramos.append((f.mesCorto.conMayuscula, f.nombreDelMes.conMayuscula + deOtroAnio, inicio...fin))
+            let mes = f.nombreDelMes.conMayuscula
+            let nombre = f.anio == FechaCivil(hoy).anio ? mes : String(localized: "\(mes) de \(String(f.anio))")
+            tramos.append((f.mesCorto.conMayuscula, nombre, inicio...fin))
             inicio = fin + 1
         }
         return tramos
@@ -209,13 +218,15 @@ struct Ritmo: Equatable, Sendable {
             }
         guard let primero = todos.first else { return [] }
         let otros = todos.dropFirst()
-        func deCuantos(_ c: Cuenta) -> String { "\(c.hechas) de \(c.tocaban)" }
-        var destacados = [Destacado(registro: primero.registro, dato: deCuantos(primero.ahora), nota: "Más constante")]
+        var destacados = [Destacado(registro: primero.registro, dato: primero.ahora.texto, nota: String(localized: "Más constante"))]
 
         if rango == .todo {
             if let muchas = otros.max(by: { $0.registro.veces < $1.registro.veces }) {
                 let veces = muchas.registro.veces
-                destacados.append(Destacado(registro: muchas.registro, dato: "\(veces)", unidad: veces == 1 ? "vez" : "veces", nota: "Con más veces"))
+                destacados.append(Destacado(
+                    registro: muchas.registro, dato: "\(veces)",
+                    unidad: veces == 1 ? String(localized: "vez") : String(localized: "veces"), nota: String(localized: "Con más veces")
+                ))
             }
             return destacados
         }
@@ -225,9 +236,12 @@ struct Ritmo: Equatable, Sendable {
             .max { $0.ahora.hechas - $0.antes.hechas < $1.ahora.hechas - $1.antes.hechas }
         if let sube {
             let mas = sube.ahora.hechas - sube.antes.hechas
-            destacados.append(Destacado(registro: sube.registro, dato: "+\(mas)", unidad: mas == 1 ? "día más" : "días más", nota: "Va subiendo"))
+            destacados.append(Destacado(
+                registro: sube.registro, dato: "+\(mas)",
+                unidad: mas == 1 ? String(localized: "día más") : String(localized: "días más"), nota: String(localized: "Va subiendo")
+            ))
         } else if let segundo = otros.first {
-            destacados.append(Destacado(registro: segundo.registro, dato: deCuantos(segundo.ahora), nota: "Muy constante"))
+            destacados.append(Destacado(registro: segundo.registro, dato: segundo.ahora.texto, nota: String(localized: "Muy constante")))
         }
         return destacados
     }

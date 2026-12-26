@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pintar el cielo de Hoy con el clima de tu zona. Sereno no guarda dónde estás."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To paint Today’s sky with your local weather. Sereno doesn’t keep where you are."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

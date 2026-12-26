@@ -92,3 +92,30 @@ struct Rayas: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Todas del mismo ancho. Si a una no le alcanza, cada una toma lo suyo y el espacio que sobra se reparte.
+struct Parejas: Layout {
+    var espacio: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideales = subviews.map { $0.sizeThatFits(.unspecified) }
+        let ancho = proposal.width ?? ideales.reduce(0) { $0 + $1.width } + huecos(subviews)
+        return CGSize(width: ancho, height: ideales.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let ideales = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let libre = bounds.width - huecos(subviews), igual = libre / CGFloat(subviews.count)
+        let sobra = (libre - ideales.reduce(0, +)) / CGFloat(subviews.count)
+        var x = bounds.minX
+        for (vista, ideal) in zip(subviews, ideales) {
+            // Si ni así caben, cada texto se encoge en su parte.
+            let ancho = ideales.max()! <= igual || sobra < 0 ? igual : ideal + sobra
+            vista.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: ancho, height: bounds.height))
+            x += ancho + espacio
+        }
+    }
+
+    private func huecos(_ subviews: Subviews) -> CGFloat { espacio * CGFloat(max(subviews.count - 1, 0)) }
+}

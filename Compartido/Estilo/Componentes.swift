@@ -32,11 +32,11 @@ struct Check: View {
 
 /// Una acción secundaria, sin relleno.
 struct BotonDeTexto: View {
-    let titulo: String
+    let titulo: LocalizedStringKey
     let color: Color
     let accion: () -> Void
 
-    init(_ titulo: String, color: Color, accion: @escaping () -> Void) {
+    init(_ titulo: LocalizedStringKey, color: Color, accion: @escaping () -> Void) {
         self.titulo = titulo
         self.color = color
         self.accion = accion

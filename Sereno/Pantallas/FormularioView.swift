@@ -30,10 +30,16 @@ struct FormularioView: View {
     @State private var quitando = false
     @FocusState private var escribiendo: Bool
 
-    private enum Ritmo: String, CaseIterable {
-        case diario = "A diario"
-        case algunosDias = "Algunos días"
-        case soloHoy = "Solo hoy"
+    private enum Ritmo: CaseIterable {
+        case diario, algunosDias, soloHoy
+
+        var nombre: String {
+            switch self {
+            case .diario: String(localized: "A diario")
+            case .algunosDias: String(localized: "Algunos días")
+            case .soloHoy: String(localized: "Solo hoy")
+            }
+        }
     }
 
     init(nuevaEn momento: Momento, hoy: Dia, alAgregar: @escaping (_ nombre: String, _ momento: Momento) -> Void) {
@@ -136,6 +142,7 @@ struct FormularioView: View {
                     BotonDeVidrio(editada == nil ? "Agregar a mi día" : "Guardar cambios", accion: guardar)
                         .disabled(!lista)
                 }
+                .sobreLaPagina()
             }
             .foregroundStyle(Tema.tinta)
             .background(Tema.fondo.ignoresSafeArea())
@@ -252,7 +259,7 @@ struct FormularioView: View {
                         espera = elegida < 0 ? 90 : elegida
                     }
                 },
-                opciones: Self.esperas.map { ($0, $0 == 0 ? "No" : Espera.tiempo($0)) } + [(-1, "Otro")]
+                opciones: Self.esperas.map { ($0, $0 == 0 ? String(localized: "No") : Espera.tiempo($0)) } + [(-1, String(localized: "Otro"))]
             )
             if otraEspera { ruedaDeEspera }
             if espera > 0, PermisoDeAvisos.comun.estado == .no {
@@ -297,7 +304,7 @@ struct FormularioView: View {
             Selector(
                 titulo: "¿Cada cuánto?",
                 valor: $ritmo.animation(.smooth(duration: 0.25)),
-                opciones: (editada == nil ? Ritmo.allCases : [.diario, .algunosDias]).map { ($0, $0.rawValue) }
+                opciones: (editada == nil ? Ritmo.allCases : [.diario, .algunosDias]).map { ($0, $0.nombre) }
             )
             if ritmo == .algunosDias {
                 HStack(spacing: 0) {
@@ -337,14 +344,14 @@ struct FormularioView: View {
         .accessibilityAddTraits(elegido ? .isSelected : [])
     }
 
-    private func etiqueta(_ texto: String) -> some View {
+    private func etiqueta(_ texto: LocalizedStringKey) -> some View {
         Text(texto)
             .texto(13, .semibold)
             .foregroundStyle(Tema.secundario)
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func pregunta(_ texto: String, @ViewBuilder _ contenido: () -> some View) -> some View {
+    private func pregunta(_ texto: LocalizedStringKey, @ViewBuilder _ contenido: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             etiqueta(texto)
             contenido()

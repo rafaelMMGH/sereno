@@ -35,18 +35,17 @@ struct FechaCivil: Equatable, Sendable {
         anio = delSiglo + siglos * 400 + (mes <= 2 ? 1 : 0)
     }
 
-    static let meses = [
-        "enero", "febrero", "marzo", "abril", "mayo", "junio",
-        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
-    ]
+    private static let meses = Calendar.enIdioma.standaloneMonthSymbols
+    /// «Dec 25», como en Estados Unidos, o «25 dic».
+    static let mesPrimero = DateFormatter.dateFormat(fromTemplate: "MMMd", options: 0, locale: .sereno)?.hasPrefix("M") == true
 
     var nombreDelMes: String { Self.meses[mes - 1] }
     /// «dic»
     var mesCorto: String { String(nombreDelMes.prefix(3)) }
     /// «25 dic»
-    var corta: String { "\(dia) \(mesCorto)" }
+    var corta: String { Self.mesPrimero ? "\(mesCorto) \(dia)" : "\(dia) \(mesCorto)" }
     /// «25 dic 2026»
-    var completa: String { "\(corta) \(anio)" }
+    var completa: String { Self.mesPrimero ? "\(corta), \(anio)" : "\(corta) \(anio)" }
 
     static func semana(_ numeroDeDia: Int) -> DiaDeSemana { DiaDeSemana(rawValue: (numeroDeDia + 3) % 7)! }
 }
@@ -55,6 +54,9 @@ struct FechaCivil: Equatable, Sendable {
 struct Cuenta: Equatable, Sendable {
     var hechas = 0
     var tocaban = 0
+
+    /// «3 de 5»
+    var texto: String { String(localized: "\(hechas) de \(tocaban)") }
 
     var parte: Double? { tocaban == 0 ? nil : Double(hechas) / Double(tocaban) }
 
@@ -104,9 +106,9 @@ struct Registro: Identifiable, Equatable, Sendable {
             return desde..<max(desde, $0.vuelve.map { Dia(clave: $0).numeroDeDia } ?? .max)
         }
         enPausa = actividad.pausa(en: hoy).map { pausa in
-            guard let vuelve = pausa.vuelve.map(Dia.init(clave:)) else { return "En pausa" }
+            guard let vuelve = pausa.vuelve.map(Dia.init(clave:)) else { return String(localized: "En pausa") }
             // Lejos, el número del día solo no basta.
-            return "En pausa hasta el " + (vuelve <= hoy.sumando(7) ? vuelve.numero : vuelve.breve)
+            return String(localized: "En pausa hasta el \(vuelve <= hoy.sumando(7) ? vuelve.cercano : vuelve.breve)")
         }
         marcadaHoy = marcas.first { $0.clave == hoy.clave }?.cuando
         horaHabitual = Self.horaHabitual(marcas.sorted { $0.dia > $1.dia }.prefix(30).compactMap(\.cuando))

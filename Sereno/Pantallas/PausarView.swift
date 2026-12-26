@@ -11,10 +11,16 @@ struct PausarView: View {
     @State private var plazo = Plazo.semana
     @State private var fallo = false
 
-    private enum Plazo: String, CaseIterable {
-        case semana = "Una semana"
-        case mes = "Un mes"
-        case abierto = "Hasta que yo quiera"
+    private enum Plazo: CaseIterable {
+        case semana, mes, abierto
+
+        var nombre: LocalizedStringKey {
+            switch self {
+            case .semana: "Una semana"
+            case .mes: "Un mes"
+            case .abierto: "Hasta que yo quiera"
+            }
+        }
 
         func vuelve(_ hoy: Dia) -> Dia? {
             switch self {
@@ -31,7 +37,7 @@ struct PausarView: View {
                 Text("Pausar \(actividad.nombre)")
                     .texto(20, .semibold)
                     .accessibilityAddTraits(.isHeader)
-                Text("No aparecerá en tu día ni en los avisos." + seQuedan)
+                Text(explicacion)
                     .texto(15)
                     .foregroundStyle(Tema.secundario)
                     .padding(.top, 8)
@@ -51,11 +57,12 @@ struct PausarView: View {
         }
     }
 
-    private var seQuedan: String {
-        switch actividad.veces {
-        case 0: ""
-        case 1: " La vez que lo marcaste se queda."
-        default: " Tus \(actividad.veces) veces se quedan."
+    private var explicacion: String {
+        let noAparece = String(localized: "No aparecerá en tu día ni en los avisos.")
+        return switch actividad.veces {
+        case 0: noAparece
+        case 1: noAparece + " " + String(localized: "La vez que lo marcaste se queda.")
+        default: noAparece + " " + String(localized: "Tus \(actividad.veces) veces se quedan.")
         }
     }
 
@@ -85,7 +92,7 @@ struct PausarView: View {
     }
 
     private func titulo(_ opcion: Plazo) -> some View {
-        Text(opcion.rawValue).texto(15, .semibold)
+        Text(opcion.nombre).texto(15, .semibold)
     }
 
     @ViewBuilder

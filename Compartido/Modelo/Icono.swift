@@ -8,7 +8,9 @@ enum Icono: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .cama: "Cama"
         case .ducha: "Ducha"
@@ -33,24 +35,27 @@ enum Icono: String, CaseIterable, Identifiable, Sendable {
 
     /// Comienzos de palabra que llevan a cada icono; con un espacio al final, la palabra completa.
     /// Gana la primera que aparezca, así que lo más concreto va antes («lavar la ropa» no es de platos).
+    /// Van los dos idiomas juntos: se escribe «gym» en español y también se cambia el idioma del iPhone.
     private static let pistas: [(Icono, [String])] = [
-        (.planta, ["plant", "regar", "riego", "jardin", "maceta"]),
-        (.cepillo, ["diente", "cepill", "hilo dental"]),
-        (.camisa, ["ropa", "vestir", "planchar", "camisa"]),
-        (.cama, ["cama ", "tender", "sabana"]),
-        (.ducha, ["banar", "bano ", "duch"]),
-        (.pastilla, ["pastilla", "medicina", "medicamento", "vitamina"]),
-        (.vaso, ["agua ", "vaso", "hidrat"]),
-        (.tazon, ["desayun", "cafe ", "avena", "cereal"]),
-        (.pan, ["pan ", "compra", "super ", "mandado"]),
-        (.cubiertos, ["comer", "comida", "cena ", "cenar", "cocina", "almorzar", "almuerzo"]),
-        (.caminar, ["caminar", "caminata", "correr", "pasear", "paseo", "perro"]),
-        (.plato, ["plato", "traste", "lavar", "fregar"]),
-        (.estirar, ["estirar", "yoga"]),
-        (.telefono, ["llamar", "llamada", "telefon"]),
-        (.libro, ["leer", "libro", "lectura", "estudi"]),
-        (.pesas, ["gym", "gimnasi", "ejercicio", "pesas", "entrenar"]),
-        (.luna, ["dormir", "siesta", "medita", "descans"]),
+        (.planta, ["plant", "regar", "riego", "jardin", "maceta", "garden"]),
+        (.cepillo, ["diente", "cepill", "hilo dental", "teeth", "tooth", "brush", "floss"]),
+        (.camisa, ["ropa", "vestir", "planchar", "camisa", "cloth", "laundry", "dress", "outfit", "iron "]),
+        // «Go to bed» es dormir; «make the bed» es de cama.
+        (.luna, ["go to bed ", "bedtime"]),
+        (.cama, ["cama ", "tender", "sabana", "bed "]),
+        (.ducha, ["banar", "bano ", "duch", "shower", "bath "]),
+        (.pastilla, ["pastilla", "medic", "vitamin", "pill ", "pills "]),
+        (.vaso, ["agua ", "vaso", "hidrat", "water ", "hydrat"]),
+        (.tazon, ["desayun", "cafe ", "avena", "cereal", "breakfast", "coffee", "tea ", "oat"]),
+        (.pan, ["pan ", "compra", "super ", "mandado", "bread", "grocer", "shopping"]),
+        (.cubiertos, ["comer", "comida", "cena ", "cenar", "cocina", "almorzar", "almuerzo", "lunch", "dinner", "supper", "cook", "meal", "eat "]),
+        (.caminar, ["caminar", "caminata", "correr", "pasear", "paseo", "perro", "walk", "run ", "running", "jog", "dog "]),
+        (.plato, ["plato", "traste", "lavar", "fregar", "dish"]),
+        (.estirar, ["estirar", "yoga", "stretch"]),
+        (.telefono, ["llamar", "llamada", "telefon", "call ", "phone"]),
+        (.libro, ["leer", "libro", "lectura", "estudi", "read ", "reading", "book", "study"]),
+        (.pesas, ["gym", "gimnasi", "ejercicio", "pesas", "entrenar", "workout", "work out ", "exercise", "weights"]),
+        (.luna, ["dormir", "siesta", "medita", "descans", "sleep", "nap ", "rest "]),
     ]
 
     static func sugerido(para nombre: String) -> Icono {

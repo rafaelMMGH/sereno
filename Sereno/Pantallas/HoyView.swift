@@ -56,7 +56,7 @@ struct HoyView: View {
     /// «2 de 6», para quien no ve la pantalla.
     private func avance(_ momento: Momento) -> String {
         let todas = lista(momento).todas
-        return todas.isEmpty ? "" : "\(todas.count { $0.hecha(hoy) }) de \(todas.count)"
+        return todas.isEmpty ? "" : String(localized: "\(todas.count { $0.hecha(hoy) }) de \(todas.count)")
     }
 
     /// Solo se anuncia lo que de verdad va a llegar.

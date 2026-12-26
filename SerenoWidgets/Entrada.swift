@@ -34,9 +34,10 @@ struct Proveedor: TimelineProvider {
 
 extension ResumenDeMomento {
     static var ejemplo: ResumenDeMomento {
-        let cosas = [("Tender la cama", true), ("Bañarme", true), ("Desayunar", false), ("Lavarme los dientes", false), ("Tomar agua", false)]
-        return ResumenDeMomento(dia: .hoy(), momento: .manana, cosas: cosas.map { nombre, hecha in
-            Cosa(id: UUID(), nombre: nombre, hecha: hecha, semana: Array(repeating: .hecha, count: 6) + [hecha ? .hecha : .pendiente])
+        let nombres = Eleccion.sugeridas[.manana] ?? []
+        return ResumenDeMomento(dia: .hoy(), momento: .manana, cosas: nombres.enumerated().map { i, nombre in
+            let hecha = i < 2
+            return Cosa(id: UUID(), nombre: nombre, hecha: hecha, semana: Array(repeating: .hecha, count: 6) + [hecha ? .hecha : .pendiente])
         })
     }
 }

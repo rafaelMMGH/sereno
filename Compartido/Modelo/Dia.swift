@@ -48,17 +48,17 @@ struct Dia: Hashable, Comparable, Sendable {
         (-6...0).map(sumando)
     }
 
-    /// «22 de diciembre»
-    var diaYMes: String { texto("d 'de' MMMM") }
+    /// «22 de diciembre», «December 22»
+    var diaYMes: String { texto("d 'de' MMMM", "MMMMd") }
 
-    /// «29 de dic»
-    var breve: String { texto("d 'de' MMM").replacing(".", with: "") }
+    /// «29 de dic», «Dec 29»
+    var breve: String { texto("d 'de' MMM", "MMMd").replacing(".", with: "") }
 
-    /// «29»
-    var numero: String { texto("d") }
+    /// Cuando es de esta semana: «29». En inglés un número suelto no se entiende, así que va con el mes.
+    var cercano: String { texto("d", "MMMd") }
 
-    /// «lunes 21»
-    var corto: String { texto("EEEE d") }
+    /// «lunes 21», «Monday, Dec 21»
+    var corto: String { texto("EEEE d", "EEEEMMMd") }
 
     static func < (a: Dia, b: Dia) -> Bool { a.clave < b.clave }
 
@@ -74,11 +74,15 @@ struct Dia: Hashable, Comparable, Sendable {
         return Calendar.sereno.date(from: DateComponents(year: n[0], month: n[1], day: n[2], hour: 12))!
     }
 
-    private func texto(_ formato: String) -> String {
+    /// En español, tal cual; en inglés el orden cambia con la región, así que solo se dice qué partes lleva.
+    private func texto(_ espanol: String, _ partes: String) -> String {
         let f = DateFormatter()
         f.calendar = .sereno
-        f.locale = Locale(identifier: "es_MX")
-        f.dateFormat = formato
+        f.locale = .sereno
+        switch Idioma.actual {
+        case .espanol: f.dateFormat = espanol
+        case .ingles: f.setLocalizedDateFormatFromTemplate(partes)
+        }
         return f.string(from: mediodia)
     }
 
@@ -92,18 +96,24 @@ enum DiaDeSemana: Int, CaseIterable, Identifiable, Sendable {
 
     var id: Int { rawValue }
 
-    var inicial: String { ["L", "M", "X", "J", "V", "S", "D"][rawValue] }
+    var inicial: String { Self.iniciales[rawValue] }
 
-    var nombre: String {
-        ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][rawValue]
-    }
+    /// «lunes», «Monday»
+    var nombre: String { Self.nombres[rawValue] }
 
     var plural: String {
         switch self {
         case .sabado, .domingo: nombre + "s"
-        default: nombre
+        default: Idioma.actual == .espanol ? nombre : nombre + "s"
         }
     }
+
+    private static let iniciales = Idioma.actual == .espanol
+        ? ["L", "M", "X", "J", "V", "S", "D"]
+        : desdeElLunes(Calendar.enIdioma.veryShortStandaloneWeekdaySymbols)
+    private static let nombres = desdeElLunes(Calendar.enIdioma.standaloneWeekdaySymbols)
+
+    private static func desdeElLunes(_ dias: [String]) -> [String] { Array(dias[1...]) + [dias[0]] }
 }
 
 extension Calendar {
@@ -113,9 +123,11 @@ extension Calendar {
         c.timeZone = .current
         return c
     }
-}
 
-extension String {
-    var conMayuscula: String { prefix(1).uppercased() + dropFirst() }
-    var conMinuscula: String { prefix(1).lowercased() + dropFirst() }
+    /// Para los nombres de los días y los meses.
+    static let enIdioma: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = .sereno
+        return c
+    }()
 }

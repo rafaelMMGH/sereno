@@ -11,13 +11,13 @@ struct BotonDeVidrio: View {
         case secundario(texto: Color = Tema.tinta)
     }
 
-    let titulo: String
+    let titulo: LocalizedStringKey
     let relieve: Relieve
     let accion: () -> Void
 
     @Environment(\.isEnabled) private var activo
 
-    init(_ titulo: String, _ relieve: Relieve = .principal(), accion: @escaping () -> Void) {
+    init(_ titulo: LocalizedStringKey, _ relieve: Relieve = .principal(), accion: @escaping () -> Void) {
         self.titulo = titulo
         self.relieve = relieve
         self.accion = accion
@@ -64,7 +64,7 @@ struct BotonDeVidrio: View {
 
 /// Elegir una de pocas opciones. Es el control del sistema: al mantener presionado, el vidrio sigue al dedo.
 struct Selector<Valor: Hashable>: View {
-    let titulo: String
+    let titulo: LocalizedStringKey
     @Binding var valor: Valor
     let opciones: [(valor: Valor, nombre: String)]
 
@@ -103,6 +103,20 @@ extension View {
             safeAreaInset(edge: .bottom, spacing: 0) {
                 contenido().padding(.horizontal, Tema.margen).padding(.vertical, 8).background(Tema.fondo)
             }
+        }
+    }
+
+    /// Para un pie con letras sin fondo: difuminar no alcanza, así que lo de abajo se desvanece en la página.
+    func sobreLaPagina() -> some View {
+        background {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Tema.fondo.opacity(0), Tema.fondo], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 20)
+                Tema.fondo
+            }
+            .padding(.top, -20)
+            .padding(.horizontal, -Tema.margen)
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 

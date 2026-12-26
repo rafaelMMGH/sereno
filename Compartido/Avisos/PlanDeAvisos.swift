@@ -44,7 +44,7 @@ struct PlanDeAvisos: Sendable {
                     id: Aviso.id(espera: espera.actividad.id, hoy),
                     tipo: .espera,
                     titulo: espera.actividad.nombre,
-                    texto: "Pasó \(Espera.tiempo(espera.actividad.espera ?? 0)) desde \(espera.ancla.nombre).",
+                    texto: String(localized: "Pasó \(Espera.tiempo(espera.actividad.espera ?? 0)) desde \(espera.ancla.nombre)."),
                     fecha: espera.fecha,
                     datos: [
                         Aviso.Dato.dia: hoy.clave,
@@ -83,15 +83,14 @@ struct PlanDeAvisos: Sendable {
     }
 
     /// «Tu noche»
-    static func titulo(_ momento: Momento) -> String { "Tu \(momento.nombre.conMinuscula)" }
+    static func titulo(_ momento: Momento) -> String { String(localized: "Tu \(momento.nombre.conMinuscula)") }
 
     /// «Faltan 3: preparar la ropa, lavarme los dientes y leer.»
     static func texto(_ faltan: [String]) -> String {
         guard !faltan.isEmpty else { return Lista.estado(faltan: 0) }
         var nombres = faltan.map(\.conMinuscula)
-        if nombres.count > 4 { nombres = nombres.prefix(3) + ["\(nombres.count - 3) más"] }
-        let lista = nombres.formatted(.list(type: .and).locale(Locale(identifier: "es_MX")))
-        return "\(faltan.count == 1 ? "Falta" : "Faltan") \(faltan.count): \(lista)."
+        if nombres.count > 4 { nombres = nombres.prefix(3) + [String(localized: "\(nombres.count - 3) más")] }
+        return String(localized: "Faltan \(faltan.count): \(nombres.enLista).")
     }
 }
 
@@ -128,6 +127,6 @@ struct Espera {
         formato.calendar = .sereno
         formato.timeZone = Calendar.sereno.timeZone
         let texto = fecha.formatted(formato)
-        return (texto.hasPrefix("1:") ? "a la " : "a las ") + texto
+        return texto.hasPrefix("1:") ? String(localized: "a la \(texto)") : String(localized: "a las \(texto)")
     }
 }

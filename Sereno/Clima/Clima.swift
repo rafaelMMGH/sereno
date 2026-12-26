@@ -18,7 +18,9 @@ enum Clima: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    var nombre: String {
+    var nombre: String { String(localized: texto) }
+
+    private var texto: String.LocalizationValue {
         switch self {
         case .despejado: "Despejado"
         case .parcial: "Parcialmente nublado"
