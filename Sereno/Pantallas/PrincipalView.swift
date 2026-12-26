@@ -14,8 +14,10 @@ enum Pestana: Int, CaseIterable {
 }
 
 /// Lo que se abre encima de todo.
-enum Encima: Identifiable {
+enum Encima: Identifiable, Hashable {
     case nueva, elegir, ayer, resumen, avisos, datos
+    /// El resumen de la semana que empieza ese lunes.
+    case semana(Dia)
 
     var id: Self { self }
 }
@@ -44,6 +46,7 @@ struct PrincipalView: View {
         _momento = State(initialValue: momento)
         #if DEBUG
         _pestana = State(initialValue: Demostracion.enRitmo ? .ritmo : .hoy)
+        _encima = State(initialValue: Demostracion.encima)
         #endif
     }
 
@@ -67,7 +70,7 @@ struct PrincipalView: View {
             .tag(Pestana.hoy)
 
             NavigationStack(path: $rutaDeRitmo) {
-                RitmoView(hoy: hoy, ruta: $rutaDeRitmo)
+                RitmoView(hoy: hoy, ruta: $rutaDeRitmo, espacio: espacio) { encima = $0 }
                     .background(Tema.cabecera.ignoresSafeArea())
                     .navigationTitle("Ritmo")
                     .navigationBarTitleDisplayMode(.inline)
@@ -99,6 +102,7 @@ struct PrincipalView: View {
                 case .resumen: ResumenDelDiaView(dia: hoy)
                 case .avisos: AvisosView(hoy: hoy)
                 case .datos: TusDatosView(hoy: hoy)
+                case .semana(let lunes): SemanaView(lunes: lunes, hoy: hoy) { self.encima = .nueva }
                 }
             }
             // Los avisos y los datos salen del mismo botón.
@@ -196,6 +200,10 @@ struct PrincipalView: View {
             rutaDeHoy = []
         case .habito(let id):
             rutaDeHoy = [.habito(id)]
+        case .semana(let lunes):
+            pestana = .ritmo
+            rutaDeRitmo = []
+            encima = .semana(lunes)
         }
     }
 

@@ -163,6 +163,21 @@ struct Diario {
         try guardar()
     }
 
+    /// Cómo está cada actividad, sin contar sus marcas: para poder deshacer un cambio.
+    func formas() throws -> [UUID: Forma] {
+        Dictionary(try contexto.fetch(FetchDescriptor<Actividad>()).map { ($0.id, Forma($0)) }) { a, _ in a }
+    }
+
+    /// Regresa a como estaba antes lo que cambió, salvo lo que se volvió a cambiar después.
+    func volver(a antes: [UUID: Forma], desde despues: [UUID: Forma], hoy: Dia) throws {
+        for actividad in try contexto.fetch(FetchDescriptor<Actividad>()) {
+            guard let era = antes[actividad.id], let quedo = despues[actividad.id], era != quedo, Forma(actividad) == quedo else { continue }
+            era.poner(en: actividad)
+            for marca in actividad.marcas where marca.dia == hoy.clave { marca.meta = era.vecesAlDia }
+        }
+        try guardar()
+    }
+
     /// Acomoda los hábitos en el orden en que vienen. Sin momento van los de todo el día.
     /// Los que cambian de momento, o quedan antes de aquello en lo que se apoyaban, dejan de apoyarse en eso.
     func ordenar(_ grupos: [(momento: Momento?, habitos: [Actividad])]) throws {
@@ -240,6 +255,40 @@ struct Diario {
             }
         }
         try guardar()
+    }
+}
+
+/// Lo que se puede cambiar de una actividad sin tocar su historial.
+struct Forma: Equatable, Sendable {
+    let momento: Momento?
+    let orden: Int
+    let dias: [Int]
+    let porSemana: Int?
+    let vecesAlDia: Int
+    let despuesDe: UUID?
+    let espera: Int?
+    let pausas: [Pausa]
+
+    init(_ actividad: Actividad) {
+        momento = actividad.todoElDia ? nil : actividad.momento
+        orden = actividad.orden
+        dias = actividad.dias
+        porSemana = actividad.porSemana
+        vecesAlDia = actividad.vecesAlDia
+        despuesDe = actividad.despuesDe
+        espera = actividad.espera
+        pausas = actividad.pausas
+    }
+
+    fileprivate func poner(en actividad: Actividad) {
+        actividad.mover(a: momento)
+        actividad.orden = orden
+        actividad.dias = dias
+        actividad.porSemana = porSemana
+        actividad.vecesAlDia = vecesAlDia
+        actividad.despuesDe = despuesDe
+        actividad.espera = espera
+        actividad.pausas = pausas
     }
 }
 

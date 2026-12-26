@@ -4813,6 +4813,990 @@
           }
         }
       }
+    },
+    "Agregar algo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add something"
+          }
+        }
+      }
+    },
+    "Ahora está en la %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now it’s in the %@"
+          }
+        }
+      }
+    },
+    "Ahora son %lld veces por semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now it’s %lld times a week"
+          }
+        }
+      }
+    },
+    "Ahora va después de %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now it comes after %@"
+          }
+        }
+      }
+    },
+    "Aún no hay nada marcado, así que no llegaría." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is marked yet, so it wouldn’t arrive."
+          }
+        }
+      }
+    },
+    "%lld más que la anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more than last week"
+          }
+        }
+      }
+    },
+    "Cada vez que tocaba" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every time it was due"
+          }
+        }
+      }
+    },
+    "Cambiar a %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change to %lld"
+          }
+        }
+      }
+    },
+    "Casi siempre las haces en ese orden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You almost always do them in that order."
+          }
+        }
+      }
+    },
+    "Cerrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Dejarla así" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it as is"
+          }
+        }
+      }
+    },
+    "Día del resumen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recap day"
+          }
+        }
+      }
+    },
+    "El %@ fue tu mejor día." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was your best day."
+          }
+        }
+      }
+    },
+    "El %@ y el %@ fueron tus mejores días." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@ were your best days."
+          }
+        }
+      }
+    },
+    "Esta idea no vuelve a salir." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This idea won’t come up again."
+          }
+        }
+      }
+    },
+    "Está a diario, y en el último mes la hiciste unas %lld veces por semana." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s set to daily, and over the last month you did it about %lld times a week."
+          }
+        }
+      }
+    },
+    "Está en la %@, pero %lld de tus últimas %lld veces la hiciste en la %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s in the %1$@, but %2$lld of your last %3$lld times were in the %4$@."
+          }
+        }
+      }
+    },
+    "Fue una semana pareja." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was a steady week."
+          }
+        }
+      }
+    },
+    "Hiciste todo lo que tocaba." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did everything that was due."
+          }
+        }
+      }
+    },
+    "Hora del resumen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recap time"
+          }
+        }
+      }
+    },
+    "La haces casi sin pensarlo. ¿Hay algo nuevo que quieras empezar?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do it almost without thinking. Is there something new you’d like to start?"
+          }
+        }
+      }
+    },
+    "La haces los días que quieras. Al completar la semana, descansa hasta el lunes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do it on any days you like. Once the week is complete, it rests until Monday."
+          }
+        }
+      }
+    },
+    "Lleva %lld semanas sin marcarse. Tu avance se queda y vuelve cuando quieras." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It hasn’t been marked in %lld weeks. Your progress stays, and it comes back whenever you like."
+          }
+        }
+      }
+    },
+    "Lo de otros días se queda como fue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other days stay as they were."
+          }
+        }
+      }
+    },
+    "Lo que faltó no se acumula. Esta semana empieza limpia." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you missed doesn’t pile up. This week starts fresh."
+          }
+        }
+      }
+    },
+    "Lo que faltó no se acumula. La próxima semana empieza limpia." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you missed doesn’t pile up. Next week starts fresh."
+          }
+        }
+      }
+    },
+    "Lo que hiciste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you did"
+          }
+        }
+      }
+    },
+    "Lo que mejor te salió" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What went best"
+          }
+        }
+      }
+    },
+    "No quiero sugerencias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don’t want suggestions"
+          }
+        }
+      }
+    },
+    "No saldrá en Hoy ni contará en Ritmo. La retomas desde su página." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It won’t show in Today or count in Rhythm. You can resume it from its page."
+          }
+        }
+      }
+    },
+    "Pasar a la %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to the %@"
+          }
+        }
+      }
+    },
+    "Pides %lld, y casi siempre llegas a %lld. Con %lld también cuenta el día." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You aim for %1$lld and almost always reach %2$lld. With %3$lld, the day counts too."
+          }
+        }
+      }
+    },
+    "Ponerla después" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put it after"
+          }
+        }
+      }
+    },
+    "Ponerla en pausa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause it"
+          }
+        }
+      }
+    },
+    "Por qué esta idea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why this idea"
+          }
+        }
+      }
+    },
+    "Puedes prenderlas en el engrane de Hoy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn them on from the gear in Today."
+          }
+        }
+      }
+    },
+    "Resumen de la semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly recap"
+          }
+        }
+      }
+    },
+    "Saldrá al final de tu %@. Puedes ordenarla luego." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will show at the end of your %@. You can reorder it later."
+          }
+        }
+      }
+    },
+    "Saldrá justo después de «%@», sin avisos nuevos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will show right after “%@”, with no new reminders."
+          }
+        }
+      }
+    },
+    "Se calcula en tu iPhone con la hora en que marcas. Lo que corriges otro día no cuenta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s worked out on your iPhone from the times you mark things. Anything you correct on another day doesn’t count."
+          }
+        }
+      }
+    },
+    "Se calcula en tu iPhone con los días que marcas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s worked out on your iPhone from the days you mark."
+          }
+        }
+      }
+    },
+    "Se queda como está" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays as it is"
+          }
+        }
+      }
+    },
+    "Se queda en tu lista, como siempre." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays on your list, as always."
+          }
+        }
+      }
+    },
+    "Semana cumplida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week complete"
+          }
+        }
+      }
+    },
+    "Si no marcaste nada, no llega." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you didn’t mark anything, it won’t arrive."
+          }
+        }
+      }
+    },
+    "Sin sugerencias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No suggestions"
+          }
+        }
+      }
+    },
+    "Sugerencias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions"
+          }
+        }
+      }
+    },
+    "Todos los días" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day"
+          }
+        }
+      }
+    },
+    "Tu más constante" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your steadiest"
+          }
+        }
+      }
+    },
+    "Tu semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week"
+          }
+        }
+      }
+    },
+    "Tus últimas %lld veces de «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last %1$lld times of “%2$@”."
+          }
+        }
+      }
+    },
+    "Tus últimas cuatro semanas de «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last four weeks of “%@”."
+          }
+        }
+      }
+    },
+    "Tus últimas dos semanas de «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last two weeks of “%@”."
+          }
+        }
+      }
+    },
+    "Una a la vez. Se calculan en tu iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One at a time. Worked out on your iPhone."
+          }
+        }
+      }
+    },
+    "Una idea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An idea"
+          }
+        }
+      }
+    },
+    "Una idea para esta semana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An idea for this week"
+          }
+        }
+      }
+    },
+    "cosas hechas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "things done"
+          }
+        }
+      }
+    },
+    "cosas hechas, %lld más que la anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "things done, %lld more than last week"
+          }
+        }
+      }
+    },
+    "en la %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in the %@"
+          }
+        }
+      }
+    },
+    "en otro orden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in another order"
+          }
+        }
+      }
+    },
+    "hechas en una semana tranquila" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "done in a quiet week"
+          }
+        }
+      }
+    },
+    "justo después" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "right after"
+          }
+        }
+      }
+    },
+    "resumen los %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recap on %@"
+          }
+        }
+      }
+    },
+    "«%@» ya es tuyo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is now yours"
+          }
+        }
+      }
+    },
+    "¿Pasar «%@» a la %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%1$@” to the %2$@?"
+          }
+        }
+      }
+    },
+    "¿Pausar «%@»?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause “%@”?"
+          }
+        }
+      }
+    },
+    "¿«%@» justo después de «%@»?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” right after “%2$@”?"
+          }
+        }
+      }
+    },
+    "¿«%@», %lld veces por semana?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, %2$lld times a week?"
+          }
+        }
+      }
+    },
+    "%lld cosas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cosas"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld things"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Ahora son %lld veces al día" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ahora es una vez al día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ahora son %lld veces al día"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Now it’s once a day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Now it’s %lld times a day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Hiciste %lld cosas. Lo que faltó no se acumula." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hiciste %lld cosa. Lo que faltó no se acumula."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hiciste %lld cosas. Lo que faltó no se acumula."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You did %lld thing. What you missed doesn’t pile up."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You did %lld things. What you missed doesn’t pile up."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tus %lld veces y tu avance se quedan igual." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu vez y tu avance se quedan igual."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tus %lld veces y tu avance se quedan igual."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your one time and your progress stay the same."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your %lld times and your progress stay the same."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "¿%lld veces al día en «%@»?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿%#@veces@ al día en «%2$@»?"
+          },
+          "substitutions" : {
+            "veces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Una vez"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg veces"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@veces@ a day for “%2$@”?"
+          },
+          "substitutions" : {
+            "veces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Once"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Se queda en la %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays in the %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

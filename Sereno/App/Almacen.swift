@@ -32,6 +32,7 @@ final class Almacen {
             noAbre = rescate
             guarda = false
             AjustesDeAvisos.deEjemplo = true
+            if proceso.arguments.contains("-conResumen") { AjustesDeAvisos.guardados.resumen.prendido = true }
             Agenda.activa = false
             return
         }

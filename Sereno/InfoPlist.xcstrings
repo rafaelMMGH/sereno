@@ -1,19 +1,26 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
-    "NSLocationWhenInUseUsageDescription" : {
-      "extractionState" : "manual",
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para pintar el cielo de Hoy con el clima de tu zona. Sereno no guarda dónde estás."
+            "state" : "new",
+            "value" : "Sereno"
           }
-        },
-        "en" : {
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "To paint Today’s sky with your local weather. Sereno doesn’t keep where you are."
+            "state" : "new",
+            "value" : "Sereno"
           }
         }
       }
@@ -21,16 +28,33 @@
     "Copia de Sereno" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sereno backup"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia de Sereno"
           }
-        },
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sereno backup"
+            "value" : "To paint Today’s sky with your local weather. Sereno doesn’t keep where you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pintar el cielo de Hoy con el clima de tu zona. Sereno no guarda dónde estás."
           }
         }
       }

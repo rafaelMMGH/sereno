@@ -88,11 +88,14 @@ enum CambiosDeWidget {
 enum Enlace: Equatable {
     case momento(Momento)
     case habito(UUID)
+    /// El resumen de la semana que empieza ese lunes.
+    case semana(Dia)
 
     var url: URL {
         switch self {
         case .momento(let m): URL(string: "sereno://momento/\(m.rawValue)")!
         case .habito(let id): URL(string: "sereno://habito/\(id.uuidString)")!
+        case .semana(let lunes): URL(string: "sereno://semana/\(lunes.clave)")!
         }
     }
 
@@ -105,6 +108,9 @@ enum Enlace: Equatable {
         case "habito":
             guard let id = UUID(uuidString: url.lastPathComponent) else { return nil }
             self = .habito(id)
+        case "semana":
+            guard let lunes = Dia(escrito: url.lastPathComponent)?.lunes else { return nil }
+            self = .semana(lunes)
         default: return nil
         }
     }

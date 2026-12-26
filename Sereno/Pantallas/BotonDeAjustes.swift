@@ -56,6 +56,8 @@ struct BotonDeAjustes: View {
             Divider()
             datos
             Divider()
+            sugerencias
+            Divider()
             encabezado("Cielo")
             clima
             Divider()
@@ -112,7 +114,25 @@ struct BotonDeAjustes: View {
             let hora = ajustes.hora(momento)
             return Dia.hoy().fecha(hora: hora.hora, minuto: hora.minuto).formatted(date: .omitted, time: .shortened)
         }
-        return fila("Avisos", prendidos.isEmpty ? String(localized: "Apagados") : horas.enLista, .avisos)
+        let delResumen = PermisoDeAvisos.comun.estado == .si && ajustes.resumen.prendido
+            ? [String(localized: "resumen los \(ajustes.resumen.dia.plural)")] : []
+        let todos = horas + delResumen
+        return fila("Avisos", todos.isEmpty ? String(localized: "Apagados") : todos.enLista.conMayuscula, .avisos)
+    }
+
+    private var sugerencias: some View {
+        let sugerencias = Sugerencias.comun
+        return VStack(alignment: .leading, spacing: 2) {
+            Toggle("Sugerencias", isOn: Binding { sugerencias.prendidas } set: { sugerencias.prendidas = $0 })
+                .font(.system(size: 17))
+                .tint(Tema.hecho)
+                .frame(minHeight: 36)
+            Text("Una a la vez. Se calculan en tu iPhone.")
+                .font(.system(size: 13))
+                .foregroundStyle(Tema.secundario)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 6)
     }
 
     private var datos: some View {

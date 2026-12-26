@@ -12,6 +12,13 @@ struct Dia: Hashable, Comparable, Sendable {
         self.clave = clave
     }
 
+    /// Solo si de verdad es un día: lo que llega en un enlace puede ser cualquier cosa.
+    init?(escrito texto: String) {
+        guard texto.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil else { return nil }
+        clave = texto
+        guard sumando(0) == self else { return nil }
+    }
+
     init(fecha: Date, calendario: Calendar = .sereno) {
         var partes = calendario.dateComponents([.year, .month, .day, .hour], from: fecha)
         if partes.hour! < Self.horaDeInicio {
@@ -119,7 +126,7 @@ struct Dia: Hashable, Comparable, Sendable {
     }
 }
 
-enum DiaDeSemana: Int, CaseIterable, Identifiable, Sendable {
+enum DiaDeSemana: Int, CaseIterable, Codable, Identifiable, Sendable {
     case lunes, martes, miercoles, jueves, viernes, sabado, domingo
 
     var id: Int { rawValue }

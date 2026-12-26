@@ -13,9 +13,15 @@ struct AvisosView: View {
     @Query private var actividades: [Actividad]
 
     @State private var ajustes = AjustesDeAvisos.guardados
-    /// El momento cuya hora se está cambiando.
-    @State private var abierto: Momento?
+    /// El aviso cuya hora se está cambiando.
+    @State private var abierto: Cual?
+    /// El último que se prendió, para enseñar cómo se verá.
+    @State private var ultimo: Cual?
     @State private var alto: CGFloat = 0
+
+    private enum Cual: Hashable {
+        case momento(Momento), resumen
+    }
 
     private var permiso: PermisoDeAvisos { .comun }
     private var negado: Bool { permiso.estado == .no }
@@ -31,7 +37,8 @@ struct AvisosView: View {
                     if negado { sinPermiso.padding(.bottom, 16) }
                     VStack(spacing: 8) {
                         ForEach(Momento.allCases) { fila($0) }
-                        soloSiFalta.padding(.top, 6)
+                        soloSiFalta.padding(.vertical, 6)
+                        filaDelResumen
                     }
                     .disabled(negado)
                     .opacity(negado ? 0.45 : 1)
@@ -69,7 +76,7 @@ struct AvisosView: View {
             Text("El iPhone no deja avisar a Sereno")
                 .texto(17, .semibold)
                 .accessibilityAddTraits(.isHeader)
-            Text(ajustes.prendidos.isEmpty ? "Puedes permitirlo en Ajustes cuando quieras." : "Tus horas siguen guardadas. Puedes permitirlo en Ajustes.")
+            Text(ajustes.prendidos.isEmpty && !ajustes.resumen.prendido ? "Puedes permitirlo en Ajustes cuando quieras." : "Tus horas siguen guardadas. Puedes permitirlo en Ajustes.")
                 .texto(15)
             Button { abrir(URL(string: UIApplication.openNotificationSettingsURLString)!) } label: {
                 Text("Abrir Ajustes")
@@ -95,17 +102,17 @@ struct AvisosView: View {
             HStack {
                 Text(momento.nombre).texto(17, .medium).accessibilityHidden(true)
                 Spacer(minLength: 8)
-                if prendido, !letra.isAccessibilitySize { hora(momento) }
+                if prendido, !letra.isAccessibilitySize { hora(.momento(momento)) }
                 Toggle("Aviso de la \(momento.nombre.conMinuscula)", isOn: Binding { prendido } set: { cambiar(momento, $0) })
                     .labelsHidden()
                     .tint(Tema.hecho)
             }
             .frame(minHeight: 60)
             if prendido, letra.isAccessibilitySize {
-                hora(momento).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
+                hora(.momento(momento)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
             }
-            if prendido, abierto == momento {
-                RuedaDeHora(fecha: fecha(momento))
+            if prendido, abierto == .momento(momento) {
+                RuedaDeHora(fecha: fecha(.momento(momento)))
                     .frame(height: 150)
                     .clipped()
                     .padding(.bottom, 10)
@@ -117,7 +124,78 @@ struct AvisosView: View {
         .clipShape(.rect(cornerRadius: 28))
     }
 
-    private func hora(_ momento: Momento) -> some View {
+    /// Viene apagado: el resumen siempre está a la mano en Ritmo.
+    private var filaDelResumen: some View {
+        let prendido = ajustes.resumen.prendido
+        return VStack(alignment: .leading, spacing: 0) {
+            Toggle(isOn: Binding { prendido } set: { cambiarResumen($0) }) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Resumen de la semana").texto(17, .medium)
+                    Text("Si no marcaste nada, no llega.").texto(13).foregroundStyle(Tema.secundario)
+                }
+                .padding(.vertical, 8)
+            }
+            .tint(Tema.hecho)
+            .frame(minHeight: 66)
+            if prendido {
+                Renglones {
+                    dia
+                    hora(.resumen)
+                }
+                .padding(.leading, -4)
+                .padding(.bottom, 12)
+                if abierto == .resumen {
+                    RuedaDeHora(fecha: fecha(.resumen))
+                        .frame(height: 150)
+                        .clipped()
+                        .padding(.bottom, 10)
+                }
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 16)
+        .background(Tema.superficie, in: .rect(cornerRadius: 28))
+        .clipShape(.rect(cornerRadius: 28))
+    }
+
+    private var dia: some View {
+        Menu {
+            Picker("Día del resumen", selection: $ajustes.resumen.dia) {
+                ForEach(DiaDeSemana.allCases) { Text($0.nombre.conMayuscula).tag($0) }
+            }
+        } label: {
+            Text(ajustes.resumen.dia.nombre.conMayuscula)
+                .texto(16, .semibold)
+                .foregroundStyle(Tema.tinta)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Tema.fondo, in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Día del resumen")
+        .accessibilityValue(ajustes.resumen.dia.nombre)
+    }
+
+    private func cambiarResumen(_ prender: Bool) {
+        guard prender else {
+            withAnimation(.smooth(duration: 0.3)) {
+                ajustes.resumen.prendido = false
+                if abierto == .resumen { abierto = nil }
+            }
+            return
+        }
+        Task {
+            guard await permiso.pedir() else { return }
+            withAnimation(.smooth(duration: 0.3)) {
+                ajustes.resumen.prendido = true
+                ajustes.silenciado = nil
+                abierto = nil
+                ultimo = .resumen
+            }
+        }
+    }
+
+    private func hora(_ momento: Cual) -> some View {
         let texto = fecha(momento).wrappedValue.formatted(date: .omitted, time: .shortened)
         return Button { withAnimation(.smooth(duration: 0.3)) { abierto = abierto == momento ? nil : momento } } label: {
             Text(texto)
@@ -129,17 +207,31 @@ struct AvisosView: View {
                 .background(Tema.fondo, in: .capsule)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Hora del aviso de la \(momento.nombre.conMinuscula)")
+        .accessibilityLabel(nombreDeLaHora(momento))
         .accessibilityValue(texto)
     }
 
-    private func fecha(_ momento: Momento) -> Binding<Date> {
+    private func nombreDeLaHora(_ cual: Cual) -> LocalizedStringKey {
+        switch cual {
+        case .momento(let momento): "Hora del aviso de la \(momento.nombre.conMinuscula)"
+        case .resumen: "Hora del resumen"
+        }
+    }
+
+    private func fecha(_ cual: Cual) -> Binding<Date> {
         Binding {
-            let hora = ajustes.hora(momento)
+            let hora = switch cual {
+            case .momento(let momento): ajustes.hora(momento)
+            case .resumen: ajustes.resumen.hora
+            }
             return hoy.fecha(hora: hora.hora, minuto: hora.minuto)
         } set: {
             let partes = Calendar.sereno.dateComponents([.hour, .minute], from: $0)
-            ajustes.horas[momento] = .init(hora: partes.hour!, minuto: partes.minute!)
+            let hora = AjustesDeAvisos.Hora(hora: partes.hour!, minuto: partes.minute!)
+            switch cual {
+            case .momento(let momento): ajustes.horas[momento] = hora
+            case .resumen: ajustes.resumen.hora = hora
+            }
         }
     }
 
@@ -147,7 +239,7 @@ struct AvisosView: View {
         guard prender else {
             withAnimation(.smooth(duration: 0.3)) {
                 ajustes.prendidos.remove(momento)
-                if abierto == momento { abierto = nil }
+                if abierto == .momento(momento) { abierto = nil }
             }
             return
         }
@@ -157,7 +249,8 @@ struct AvisosView: View {
                 ajustes.prendidos.insert(momento)
                 // Si hoy se habían callado, prender uno los trae de vuelta.
                 ajustes.silenciado = nil
-                abierto = momento
+                abierto = .momento(momento)
+                ultimo = abierto
             }
         }
     }
@@ -176,10 +269,12 @@ struct AvisosView: View {
 
     // MARK: - Así se verá
 
-    /// El que se está cambiando o, si no, el último prendido.
-    private var ejemplo: Momento? {
+    /// El que se está cambiando o, si no, el último que se prendió.
+    private var ejemplo: Cual? {
         guard !negado else { return nil }
-        return abierto ?? Momento.allCases.last(where: ajustes.prendidos.contains)
+        if let abierto { return abierto }
+        let prendidos = Momento.allCases.filter(ajustes.prendidos.contains).map(Cual.momento) + (ajustes.resumen.prendido ? [.resumen] : [])
+        return prendidos.first { $0 == ultimo } ?? prendidos.last
     }
 
     private var muestra: some View {
@@ -189,10 +284,21 @@ struct AvisosView: View {
                 .foregroundStyle(Tema.secundario)
                 .accessibilityAddTraits(.isHeader)
             MuestraDeAviso(aviso: ejemplo.map {
-                (PlanDeAvisos.titulo($0), fecha($0).wrappedValue.formatted(date: .omitted, time: .shortened), texto($0))
+                let hora = fecha($0).wrappedValue.formatted(date: .omitted, time: .shortened)
+                return switch $0 {
+                case .momento(let momento): (PlanDeAvisos.titulo(momento), hora, texto(momento))
+                case .resumen: (Semana.titulo, hora, textoDelResumen)
+                }
             })
             .background(Tema.superficie, in: .rect(cornerRadius: 28))
         }
+    }
+
+    /// Con la semana pasada o, si aún no hay, con lo que va de esta.
+    private var textoDelResumen: String {
+        let semanas = [hoy.lunes.sumando(-7), hoy.lunes].lazy.map { Semana(actividades, lunes: $0, hoy: hoy) }
+        return semanas.first { $0.cuenta.hechas > 0 }?.textoDelAviso
+            ?? String(localized: "Aún no hay nada marcado, así que no llegaría.")
     }
 
     /// Lo que falta hoy o, si ya no falta nada, como se vería al empezar el día.

@@ -95,4 +95,31 @@ struct EnInglesTests {
         #expect(Ritmo(registros, rango: .dia, hoy: hoy).frase == "0 of 2 habits so far.")
         #expect(mes.destacados(registros).first?.nota == "Most consistent")
     }
+
+    @Test func semana() throws {
+        let diario = Diario(contexto: contexto)
+        let leer = try diario.agregar("Read", momento: .noche, frecuencia: .diario, hoy: hoy.sumando(-30))
+        let lunes = Dia(clave: "2026-12-14")
+        for i in 0..<5 { try diario.marcar(leer, hecha: true, en: lunes.sumando(i)) }
+        try diario.marcar(leer, hecha: true, en: lunes.sumando(-1))
+        let semana = Semana([leer], lunes: lunes, hoy: hoy)
+        #expect(semana.fechas == "December 14 to 20")
+        #expect(semana.grande == "5 of 7")
+        #expect(semana.debajo == "things done, 4 more than last week")
+        #expect(semana.textoDelAviso == "You did 5 of 7 things. It was a steady week.")
+        #expect(Semana([leer], lunes: lunes.sumando(-7), hoy: hoy).textoDelAviso == "You did 1 thing. What you missed doesn’t pile up.")
+    }
+
+    @Test func ideas() {
+        func idea(_ cambio: Idea.Cambio) -> Idea { Idea(actividad: UUID(), nombre: "Read", objeto: "", momento: .tarde, hechas: 41, cambio: cambio) }
+        let veces = Array(repeating: Idea.Vez(momento: .noche, hora: 20), count: 9) + Array(repeating: Idea.Vez(momento: .tarde, hora: 17), count: 3)
+        let otra = idea(.momento(.noche, veces: veces))
+        #expect(otra.titulo == "Move “Read” to the evening?")
+        #expect(otra.detalle == "It’s in the afternoon, but 9 of your last 12 times were in the evening.")
+        #expect(otra.puntos[1].texto == "Your 41 times and your progress stay the same.")
+        #expect(idea(.veces(1, de: 6)).titulo == "Once a day for “Read”?")
+        #expect(idea(.veces(4, de: 6)).titulo == "4 times a day for “Read”?")
+        #expect(idea(.veces(4, de: 6)).detalle == "You aim for 6 and almost always reach 4. With 4, the day counts too.")
+        #expect(idea(.porSemana(3, semanas: [])).titulo == "“Read”, 3 times a week?")
+    }
 }

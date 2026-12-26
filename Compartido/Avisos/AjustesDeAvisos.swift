@@ -13,6 +13,20 @@ struct AjustesDeAvisos: Codable, Equatable, Sendable {
     var soloSiFalta = true
     /// El día en que se pidió «Hoy ya no avisar».
     var silenciado: String?
+    /// Sin valor en lo guardado antes de que existiera: así esos ajustes se siguen pudiendo leer.
+    private var delResumen: Resumen?
+
+    /// El del resumen de la semana, que viene apagado.
+    struct Resumen: Codable, Hashable, Sendable {
+        var prendido = false
+        var dia = DiaDeSemana.domingo
+        var hora = Hora(hora: 20)
+    }
+
+    var resumen: Resumen {
+        get { delResumen ?? Resumen() }
+        set { delResumen = newValue }
+    }
 
     func hora(_ momento: Momento) -> Hora { horas[momento] ?? Hora(hora: 9) }
 

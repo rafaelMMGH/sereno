@@ -68,7 +68,7 @@ private struct Degradado: View, Animatable {
     }
 }
 
-private struct Estrellas: View {
+struct Estrellas: View {
     /// Siempre las mismas: dónde van (de 0 a 1), qué tan grandes y qué tanto se ven.
     private static let todas: [(lugar: CGPoint, radio: CGFloat, luz: CGFloat)] = {
         var semilla: UInt32 = 7
@@ -111,17 +111,6 @@ struct ObjetoEnDisco: View {
             .background(fondo, in: .circle)
             .accessibilityHidden(true)
     }
-}
-
-extension Actividad {
-    /// Su dibujo en 3D. De noche, los cubiertos son la cena.
-    var objeto: String {
-        icono == .cubiertos && iconoElegido == nil && momento == .noche ? "objeto-cena" : icono.objeto
-    }
-}
-
-extension Icono {
-    var objeto: String { "objeto-\(rawValue)" }
 }
 
 /// Mañana, Tarde y Noche.

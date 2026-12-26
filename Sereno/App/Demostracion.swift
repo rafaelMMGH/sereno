@@ -18,6 +18,16 @@ enum Demostracion {
     /// Con `-momento noche` abre ahí, sea la hora que sea.
     static var momento: Momento? { UserDefaults.standard.string(forKey: "momento").flatMap(Momento.init) }
 
+    /// Con `-encima semana` o `-encima avisos` se abre esa hoja; con `-conResumen`, su aviso ya está prendido.
+    static var encima: Encima? {
+        guard ProcessInfo.processInfo.arguments.contains("-demostracion") else { return nil }
+        return switch UserDefaults.standard.string(forKey: "encima") {
+        case "semana": .semana(Semana.lunesPorVer(.hoy()))
+        case "avisos": .avisos
+        default: nil
+        }
+    }
+
     /// Con `-ritmo si` abre en Ritmo; `-rango mes`, `-etapa noche` y `-habito Leer` eligen qué se ve.
     static var enRitmo: Bool { UserDefaults.standard.string(forKey: "ritmo") != nil }
     static var rango: Rango? { UserDefaults.standard.string(forKey: "rango").flatMap(Rango.init) }
@@ -60,7 +70,7 @@ enum Demostracion {
 
     private static func ejemplo(_ espanol: String, _ ingles: String) -> String { Idioma.actual == .espanol ? espanol : ingles }
 
-    static func contenedor() throws -> ModelContainer {
+    static func contenedor(idea: Idea.Clase? = UserDefaults.standard.string(forKey: "idea").flatMap(Idea.Clase.init)) throws -> ModelContainer {
         let contenedor = try vacio()
         let contexto = contenedor.mainContext
         let diario = Diario(contexto: contexto)
@@ -84,6 +94,11 @@ enum Demostracion {
         try diario.agregar(ejemplo("Llamar a mamá", "Call Mom"), momento: .tarde, frecuencia: .soloHoy, hoy: hoy)
         if UserDefaults.standard.string(forKey: "caso") == "historia" { try conHistoria(diario, hoy) }
         if UserDefaults.standard.string(forKey: "caso") == "cuentas" { try conCuentas(diario, hoy) }
+        if let idea { try conIdea(idea, diario, hoy) }
+        if UserDefaults.standard.string(forKey: "caso") == "tranquila" {
+            // Una semana floja: solo queda una de cada cuatro marcas.
+            for (i, marca) in try contexto.fetch(FetchDescriptor<Marca>(sortBy: [SortDescriptor(\.dia)])).enumerated() where i % 4 > 0 { contexto.delete(marca) }
+        }
         // Con `-caso primerDia`: los mismos hábitos, recién creados y sin marcas.
         if UserDefaults.standard.string(forKey: "caso") == "primerDia" {
             for vieja in try contenedor.mainContext.fetch(FetchDescriptor<Actividad>(sortBy: [SortDescriptor(\.orden)])) {
@@ -136,6 +151,50 @@ enum Demostracion {
             i += 1
         }
         try diario.anotar(agua, cuantas: 2, en: hoy)
+    }
+
+    /// Con `-idea momento`, `veces`, `porSemana`, `despues`, `pausar` o `nueva`: seis semanas en las que sale esa sugerencia.
+    private static func conIdea(_ clase: Idea.Clase, _ diario: Diario, _ hoy: Dia) throws {
+        let contexto = diario.contexto, desde = hoy.lunes.sumando(-63)
+        let todas = try contexto.fetch(FetchDescriptor<Actividad>()).filter(\.esHabito)
+        func una(_ icono: Icono, _ momento: Momento) -> Actividad { todas.first { $0.icono == icono && $0.momento == momento }! }
+        func llenar(_ actividad: Actividad, _ hora: Double, _ cuando: (Int) -> Bool) {
+            for marca in actividad.marcas { contexto.delete(marca) }
+            actividad.marcas = []
+            actividad.creadaEl = desde.clave
+            for i in 0..<(hoy.numeroDeDia - desde.numeroDeDia) where cuando(i) {
+                let dia = desde.sumando(i), corrida = Double([0, 25, 10, 40, 5, 15, 30][i % 7]) / 60 + hora
+                contexto.insert(Marca(dia: dia, actividad: actividad, cuando: dia.fecha(hora: Int(corrida) % 24, minuto: Int(corrida * 60) % 60)))
+            }
+        }
+        for (i, actividad) in todas.enumerated() {
+            let base = actividad.momento == .manana ? 7.0 : actividad.momento == .tarde ? 14 : 20
+            llenar(actividad, base + 0.6 * Double(actividad.orden)) { ($0 * 7 + i * 3) % 10 < 7 }
+        }
+        switch clase {
+        case .momento:
+            let caminar = una(.caminar, .tarde)
+            llenar(caminar, 20.5) { $0 % 4 != 3 }
+            for (i, marca) in caminar.marcas.sorted(by: { $0.dia > $1.dia }).enumerated() where [2, 6, 9].contains(i) {
+                marca.cuando = Dia(clave: marca.dia).fecha(hora: 17, minuto: i * 5)
+            }
+        case .veces:
+            let vaso = todas.first { $0.icono == .vaso }!
+            vaso.vecesAlDia = 6
+            llenar(vaso, 11) { _ in true }
+            for (i, marca) in vaso.marcas.enumerated() { (marca.meta, marca.cuantas) = (6, [4, 5, 4, 6, 4, 3, 5][i % 7]) }
+        case .porSemana: llenar(una(.estirar, .tarde), 18) { [0, 2, 4, 8, 11, 13, 14, 16, 18, 20].contains($0 % 21) }
+        case .despues:
+            let cepillo = una(.cepillo, .noche), leer = una(.libro, .noche)
+            leer.despuesDe = nil
+            (cepillo.orden, leer.orden) = (0, 3)
+            for (i, otra) in todas.filter({ $0.momento == .noche && $0.id != cepillo.id && $0.id != leer.id }).enumerated() { otra.orden = i + 1 }
+            llenar(cepillo, 21) { _ in true }
+            llenar(leer, 21) { $0 % 3 != 1 }
+            for (i, marca) in leer.marcas.sorted(by: { $0.dia > $1.dia }).enumerated() { marca.cuando? += i % 5 == 4 ? 3600 : 540 }
+        case .pausar: llenar(una(.camisa, .noche), 21) { $0 < 40 && $0 % 3 != 1 }
+        case .nueva: llenar(una(.cama, .manana), 7) { $0 % 20 != 19 }
+        }
     }
 
     /// Con `-caso muchas`, `llenas`, `lista` o `sinNada`: la noche en sus extremos, para revisar que todo quepa.

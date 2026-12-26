@@ -5,12 +5,19 @@ import SwiftUI
 struct RitmoView: View {
     let hoy: Dia
     @Binding var ruta: [Ruta]
+    let espacio: Namespace.ID
+    let alAbrir: (Encima) -> Void
 
     @Query(sort: \Actividad.orden) private var actividades: [Actividad]
 
     var body: some View {
         // Las marcas se leen aquí una vez; lo que se toca en la pantalla ya no vuelve a recorrerlas.
-        ContenidoDeRitmo(registros: registros, hoy: hoy) { ruta = [.habito($0)] }
+        let registros = registros
+        let semana = Semana(registros, lunes: Semana.lunesPorVer(hoy), hoy: hoy)
+        ContenidoDeRitmo(
+            registros: registros, hoy: hoy, semana: semana.cuenta.hechas > 0 ? semana : nil, espacio: espacio,
+            alAbrir: alAbrir
+        ) { ruta = [.habito($0)] }
     }
 
     private var registros: [Registro] {
@@ -23,6 +30,10 @@ struct RitmoView: View {
 private struct ContenidoDeRitmo: View {
     let registros: [Registro]
     let hoy: Dia
+    /// La última que terminó, si tuvo algo.
+    let semana: Semana?
+    let espacio: Namespace.ID
+    let alAbrir: (Encima) -> Void
     let abrir: (UUID) -> Void
 
     @State private var rango = Rango.semana
@@ -37,9 +48,15 @@ private struct ContenidoDeRitmo: View {
 
     private static let arriba = "arriba"
 
-    init(registros: [Registro], hoy: Dia, abrir: @escaping (UUID) -> Void) {
+    init(
+        registros: [Registro], hoy: Dia, semana: Semana?, espacio: Namespace.ID,
+        alAbrir: @escaping (Encima) -> Void, abrir: @escaping (UUID) -> Void
+    ) {
         self.registros = registros
         self.hoy = hoy
+        self.semana = semana
+        self.espacio = espacio
+        self.alAbrir = alAbrir
         self.abrir = abrir
         #if DEBUG
         _rango = State(initialValue: Demostracion.rango ?? .semana)
@@ -59,7 +76,9 @@ private struct ContenidoDeRitmo: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     puntaje(ritmo)
+                    if let semana { filaDeLaSemana(semana) }
                     tendencias(ritmo) { ver($0, lector) }
+                    UnaIdea(hoy: hoy, lector: lector) { alAbrir(.nueva) } encabezado: { encabezado("Una idea") }
                     let destacados = ritmo.destacados(deLaEtapa)
                     if !destacados.isEmpty { destacan(destacados) { ver($0, lector) } }
                     if !registros.isEmpty { lista(ritmo) { ver($0, lector) } }
@@ -121,6 +140,37 @@ private struct ContenidoDeRitmo: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rango.titulo)
         .accessibilityValue((porCiento.map { String(localized: "\($0) por ciento.") + " " } ?? "") + ritmo.frase)
+    }
+
+    // MARK: Resumen de la semana
+
+    private func filaDeLaSemana(_ semana: Semana) -> some View {
+        Button { alAbrir(.semana(semana.lunes)) } label: {
+            HStack(spacing: 12) {
+                Image(semana.luna)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 38, height: 38)
+                    .frame(width: 48, height: 48)
+                    .background(Color(hex: 0x141D42), in: .circle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Resumen de la semana").texto(16, .semibold)
+                    Text(semana.fechas).texto(14).foregroundStyle(Tema.gris)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Tema.gris)
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 18)
+            .padding(.vertical, 10)
+            .carta(radio: 34)
+            .contentShape(.rect(cornerRadius: 34))
+        }
+        .buttonStyle(.plain)
+        .origen(Encima.semana(semana.lunes), en: espacio)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Tendencias

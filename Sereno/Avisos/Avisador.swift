@@ -31,6 +31,7 @@ final class Avisador: NSObject {
                 identifier: Aviso.Tipo.espera.rawValue,
                 actions: [accion(Accion.hecha, String(localized: "Marcar como hecho"), "checkmark"), abrir], intentIdentifiers: []
             ),
+            UNNotificationCategory(identifier: Aviso.Tipo.semana.rawValue, actions: [abrir], intentIdentifiers: []),
         ])
     }
 
@@ -51,7 +52,7 @@ final class Avisador: NSObject {
         case UNNotificationDismissActionIdentifier:
             return
         default:
-            pedido = datos[Aviso.Dato.momento].flatMap(Momento.init).map(Enlace.momento)
+            pedido = datos[Aviso.Dato.semana].map { .semana(Dia(clave: $0)) } ?? datos[Aviso.Dato.momento].flatMap(Momento.init).map(Enlace.momento)
         }
         await Agenda.terminar()
     }
@@ -63,8 +64,8 @@ extension Avisador: UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        let esEspera = notification.request.content.categoryIdentifier == Aviso.Tipo.espera.rawValue
-        completionHandler(esEspera ? [.banner, .list] : [])
+        let esDelMomento = notification.request.content.categoryIdentifier == Aviso.Tipo.momento.rawValue
+        completionHandler(esDelMomento ? [] : [.banner, .list])
     }
 
     nonisolated func userNotificationCenter(

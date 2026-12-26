@@ -212,3 +212,14 @@ struct Registro: Identifiable, Equatable, Sendable {
         return calendario.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: redondo / 60 % 24, minute: redondo % 60))
     }
 }
+
+extension Actividad {
+    /// Su dibujo en 3D. De noche, los cubiertos son la cena.
+    var objeto: String {
+        icono == .cubiertos && iconoElegido == nil && momento == .noche ? "objeto-cena" : icono.objeto
+    }
+}
+
+extension Icono {
+    var objeto: String { "objeto-\(rawValue)" }
+}

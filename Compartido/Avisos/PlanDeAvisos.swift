@@ -2,10 +2,10 @@ import Foundation
 
 /// Un aviso por llegar.
 struct Aviso: Hashable, Sendable {
-    enum Tipo: String, Sendable { case momento, espera }
+    enum Tipo: String, Sendable { case momento, espera, semana }
 
     /// Lo que lleva dentro, para saber qué hacer cuando se toca.
-    enum Dato { static let dia = "dia", momento = "momento", actividad = "actividad" }
+    enum Dato { static let dia = "dia", momento = "momento", actividad = "actividad", semana = "semana" }
 
     let id: String
     let tipo: Tipo
@@ -16,6 +16,7 @@ struct Aviso: Hashable, Sendable {
 
     static func id(_ momento: Momento, _ dia: Dia) -> String { "momento.\(momento.rawValue).\(dia.clave)" }
     static func id(espera actividad: UUID, _ dia: Dia) -> String { "espera.\(actividad.uuidString).\(dia.clave)" }
+    static func id(semana lunes: Dia) -> String { "semana.\(lunes.clave)" }
 }
 
 /// Todo lo que hay que avisar, visto desde ahora. Se rehace completo cada vez que algo cambia.
@@ -37,6 +38,8 @@ struct PlanDeAvisos: Sendable {
         })
         vigentes = Set(Momento.allCases.filter { !faltan[$0]!.isEmpty }.map { Aviso.id($0, hoy) })
             .union(faltan.values.joined().map { Aviso.id(espera: $0.id, hoy) })
+            // El de esta semana, si ya llegó, y el de la anterior.
+            .union([hoy.lunes, hoy.lunes.sumando(-7)].map(Aviso.id(semana:)))
 
         var avisos: [Aviso] = []
         if ajustes.silenciado != hoy.clave {
@@ -80,7 +83,26 @@ struct PlanDeAvisos: Sendable {
                 ))
             }
         }
+        avisos += Self.deLaSemana(actividades, ajustes, hoy: hoy, ahora: ahora)
         self.avisos = Array(avisos.sorted { $0.fecha < $1.fecha }.prefix(Self.maximo))
+    }
+
+    /// El domingo se cuenta la semana que termina; cualquier otro día, la anterior.
+    /// Solo la que ya tiene algo: de las que vienen aún no se sabe nada, y sin nada marcado no llega.
+    private static func deLaSemana(_ actividades: [Actividad], _ ajustes: AjustesDeAvisos, hoy: Dia, ahora: Date) -> [Aviso] {
+        guard ajustes.resumen.prendido else { return [] }
+        return (0..<14).compactMap { d in
+            let dia = hoy.sumando(d), lunes = ajustes.resumen.dia == .domingo ? dia.lunes : dia.lunes.sumando(-7)
+            let fecha = dia.fecha(hora: ajustes.resumen.hora.hora, minuto: ajustes.resumen.hora.minuto)
+            guard dia.diaDeSemana == ajustes.resumen.dia, lunes <= hoy, fecha > ahora, dia.clave != ajustes.silenciado else { return nil }
+            // Contada como si ya fuera ese día: si antes se marca algo más, el plan se rehace.
+            let semana = Semana(actividades, lunes: lunes, hoy: dia)
+            guard semana.cuenta.hechas > 0 else { return nil }
+            return Aviso(
+                id: Aviso.id(semana: lunes), tipo: .semana, titulo: Semana.titulo, texto: semana.textoDelAviso, fecha: fecha,
+                datos: [Aviso.Dato.semana: lunes.clave]
+            )
+        }
     }
 
     /// «Tu noche»
