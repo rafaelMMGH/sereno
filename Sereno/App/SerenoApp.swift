@@ -38,7 +38,9 @@ private struct RaizView: View {
     var body: some View {
         ZStack {
             Tema.fondo.ignoresSafeArea()
-            if almacen.faltaBienvenida {
+            if almacen.noAbre {
+                RescateView(almacen: almacen).transition(.opacity)
+            } else if almacen.faltaBienvenida {
                 BienvenidaView(hoy: .hoy()) { inicio in
                     momento = inicio
                     withAnimation(.smooth(duration: 0.45)) { almacen.terminarBienvenida() }

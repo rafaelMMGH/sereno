@@ -19,9 +19,22 @@ enum Deposito {
 
     /// Para la app. La primera vez trae los datos de antes; si no se puede, sigue usando los de siempre.
     static func abrir() throws -> ModelContainer {
-        var archivo = anterior
-        if let compartido, (try? mudar(de: anterior, a: compartido)) != nil { archivo = compartido }
-        return try contenedor(archivo)
+        if let compartido { try? mudar(de: anterior, a: compartido) }
+        return try contenedor(enUso)
+    }
+
+    /// El archivo de los datos. Es el de siempre solo si no se pudo mudar.
+    static var enUso: URL {
+        guard let compartido else { return anterior }
+        let archivos = FileManager.default
+        let sinMudar = !archivos.fileExists(atPath: compartido.path) && archivos.fileExists(atPath: anterior.path)
+        return sinMudar ? anterior : compartido
+    }
+
+    /// Vacío y sin guardar nada, para cuando no hay de dónde leer.
+    static func enMemoria() -> ModelContainer {
+        // Sin archivo de por medio no hay qué pueda fallar.
+        try! ModelContainer(for: Actividad.self, Marca.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
     /// Para los widgets: nunca crean el archivo, porque la app aún tendría que mudar los datos.
@@ -54,8 +67,11 @@ enum Deposito {
         try archivos.moveItem(atPath: nuevo.path + ".copia", toPath: nuevo.path)
     }
 
-    private static func contenedor(_ archivo: URL) throws -> ModelContainer {
-        try ModelContainer(for: Actividad.self, Marca.self, configurations: ModelConfiguration(url: archivo))
+    static func contenedor(_ archivo: URL) throws -> ModelContainer {
+        let esquema = Schema(versionedSchema: EsquemaV1.self)
+        return try ModelContainer(
+            for: esquema, migrationPlan: PlanDeMigracion.self, configurations: ModelConfiguration(schema: esquema, url: archivo)
+        )
     }
 }
 

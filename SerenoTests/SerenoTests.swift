@@ -475,6 +475,74 @@ struct DepositoTests {
         #expect(!FileManager.default.fileExists(atPath: nuevo.path))
     }
 
+    // MARK: Versiones y copias
+
+    @Test func losDatosSinVersionSeAbrenIgual() throws {
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        let archivo = carpeta.appending(path: "viejo.store")
+        do {
+            // Como los guardaba la app hasta la 0.1.
+            let viejo = try abrir("viejo.store")
+            try Diario(contexto: viejo.mainContext).sembrarSiVacio(hoy: hoy)
+            let primera = try #require(try viejo.mainContext.fetch(FetchDescriptor<Actividad>()).first)
+            try Diario(contexto: viejo.mainContext).marcar(primera, hecha: true, en: hoy)
+        }
+        let nuevo = try Deposito.contenedor(archivo)
+        #expect(try nuevo.mainContext.fetchCount(FetchDescriptor<Actividad>()) == 13)
+        #expect(try nuevo.mainContext.fetchCount(FetchDescriptor<Marca>()) == 1)
+    }
+
+    @Test func laCopiaTraeHastaLoUltimoYSoloHayUnaPorDia() throws {
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        let datos = carpeta.appending(path: "datos.store"), copias = Copias(carpeta: carpeta.appending(path: "Copias"))
+        let abierto = try Deposito.contenedor(datos)
+        try Diario(contexto: abierto.mainContext).sembrarSiVacio(hoy: hoy)
+        // Con los datos todavía abiertos, como pasa en la app.
+        try copias.guardar(datos, hoy: hoy)
+        try Diario(contexto: abierto.mainContext).agregar("Nueva", momento: .tarde, frecuencia: .diario, hoy: hoy)
+        try copias.guardar(datos, hoy: hoy)
+        #expect(copias.todas.map(\.dia) == [hoy])
+        let copia = try Deposito.contenedor(try #require(copias.todas.first).archivo)
+        #expect(try copia.mainContext.fetchCount(FetchDescriptor<Actividad>()) == 13)
+    }
+
+    @Test func quedanLasUltimasCincoCopias() throws {
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        let datos = carpeta.appending(path: "datos.store"), copias = Copias(carpeta: carpeta.appending(path: "Copias"))
+        let abierto = try Deposito.contenedor(datos)
+        try Diario(contexto: abierto.mainContext).sembrarSiVacio(hoy: hoy)
+        for i in 0..<8 { try copias.guardar(datos, hoy: hoy.sumando(i)) }
+        #expect(copias.todas.map(\.dia) == (3..<8).reversed().map { hoy.sumando($0) })
+    }
+
+    @Test func unosDatosDanadosSeCambianPorLaCopiaSinBorrarlos() throws {
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        let datos = carpeta.appending(path: "datos.store"), copias = Copias(carpeta: carpeta.appending(path: "Copias"))
+        do {
+            let abierto = try Deposito.contenedor(datos)
+            try Diario(contexto: abierto.mainContext).sembrarSiVacio(hoy: hoy)
+            try copias.guardar(datos, hoy: hoy)
+        }
+        for cola in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: datos.path + cola) }
+        let basura = Data("esto no es una base de datos".utf8)
+        try basura.write(to: datos)
+        #expect(throws: (any Error).self) { try Deposito.contenedor(datos) }
+
+        try copias.reponer(try #require(copias.todas.first), en: datos, ahora: Date(timeIntervalSince1970: 1))
+        let repuesto = try Deposito.contenedor(datos)
+        #expect(try repuesto.mainContext.fetchCount(FetchDescriptor<Actividad>()) == 13)
+        #expect(try Data(contentsOf: copias.carpeta.appending(path: "apartados-1")) == basura)
+        // La copia sigue ahí por si hace falta otra vez.
+        #expect(copias.todas.count == 1)
+    }
+
+    @Test func sinDatosNoHayCopia() {
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        let copias = Copias(carpeta: carpeta.appending(path: "Copias"))
+        #expect(throws: (any Error).self) { try copias.guardar(carpeta.appending(path: "nada.store"), hoy: hoy) }
+        #expect(copias.todas.isEmpty)
+    }
+
     @Test func unaMarcaRepetidaCuentaUnaVez() throws {
         defer { try? FileManager.default.removeItem(at: carpeta) }
         let base = try abrir("viejo.store")
