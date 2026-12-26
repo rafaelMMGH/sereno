@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- El icono de Sereno, a 1024 x 1024. Se abre con ?m=claro, ?m=oscuro o ?m=tinte y se guarda como PNG sin transparencia.
+     La versión teñida va en grises: el iPhone le pone el color que elija cada persona. -->
+<meta charset="utf-8">
+<style>
+  * { margin: 0; }
+  body, #f { width: 1024px; height: 1024px; overflow: hidden; position: relative; }
+  #burbuja { position: absolute; left: 172px; top: 172px; width: 680px; height: 680px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #a9c4ff 0%, #6f9bff 20%, #2f6bff 52%, #1f4fd8 78%, #1a3fb4 100%);
+    box-shadow: 0 34px 70px rgba(31,79,216,.42), inset 0 0 60px rgba(190,212,255,.5); }
+  svg { position: absolute; left: 0; top: 0; }
+  .claro { background: linear-gradient(180deg, #ffffff 0%, #d6e4ff 100%); }
+  .oscuro { background: linear-gradient(180deg, #1b2447 0%, #0a0e20 100%); }
+  .tinte { background: linear-gradient(180deg, #34353a 0%, #131316 100%); filter: grayscale(1); }
+  .tinte #burbuja { filter: brightness(1.05); }
+</style>
+<div id="f">
+  <div id="burbuja"></div>
+  <svg viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M246 420A288 288 0 0 1 430 242" stroke-opacity=".5" stroke-width="30"/>
+    <path d="M362 528L470 636L672 410" stroke-width="84"/>
+  </svg>
+</div>
+<script>document.getElementById('f').className = new URLSearchParams(location.search).get('m') || 'claro';</script>

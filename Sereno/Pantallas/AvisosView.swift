@@ -264,17 +264,16 @@ struct MuestraDeAviso: View {
     }
 }
 
-/// El icono de la app, como sale en un aviso.
+/// El icono de la app, como sale en un aviso. Se dibuja en `Diseno/icono.html`.
 private struct Logo: View {
     var body: some View {
-        HStack(alignment: .bottom, spacing: 3.5) {
-            ForEach([7, 13, 20], id: \.self) { Capsule().fill(Tema.hecho).frame(width: 5, height: $0) }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-        .padding(.bottom, 10)
-        .frame(width: 40, height: 40, alignment: .bottom)
-        .background(Color(red: 22 / 255, green: 26 / 255, blue: 43 / 255), in: .rect(cornerRadius: 10))
-        .accessibilityHidden(true)
+        Image(.logo)
+            .resizable()
+            .frame(width: 40, height: 40)
+            .clipShape(.rect(cornerRadius: 10))
+            // En claro, el icono es casi del color de la tarjeta.
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Tema.tinta.opacity(0.08), lineWidth: 0.5) }
+            .accessibilityHidden(true)
     }
 }
 
