@@ -1,0 +1,382 @@
+import SwiftData
+import SwiftUI
+
+/// Crea una actividad o cambia una que ya existe. El teclado espera a que se toque el nombre, para ver primero las opciones.
+struct FormularioView: View {
+    let hoy: Dia
+    private let editada: Actividad?
+    /// Avisa qué se agregó y en qué momento quedó.
+    private let alAgregar: (_ nombre: String, _ momento: Momento) -> Void
+    private let alQuitar: () -> Void
+    private let alPreferirPausa: () -> Void
+
+    @Environment(\.modelContext) private var contexto
+    @Environment(\.dismiss) private var cerrar
+    @Environment(\.openURL) private var abrir
+    @Query(sort: \Actividad.orden) private var actividades: [Actividad]
+
+    @State private var nombre: String
+    /// Sin valor, el que se sugiere por el nombre.
+    @State private var iconoElegido: Icono?
+    @State private var eligiendoIcono = false
+    @State private var momento: Momento
+    @State private var idDelAncla: UUID?
+    /// Minutos entre marcar el ancla y avisar; 0, sin aviso.
+    @State private var espera: Int
+    @State private var otraEspera: Bool
+    @State private var ritmo: Ritmo
+    @State private var dias: Set<DiaDeSemana>
+    @State private var fallo = false
+    @State private var quitando = false
+    @FocusState private var escribiendo: Bool
+
+    private enum Ritmo: String, CaseIterable {
+        case diario = "A diario"
+        case algunosDias = "Algunos días"
+        case soloHoy = "Solo hoy"
+    }
+
+    init(nuevaEn momento: Momento, hoy: Dia, alAgregar: @escaping (_ nombre: String, _ momento: Momento) -> Void) {
+        self.hoy = hoy
+        editada = nil
+        self.alAgregar = alAgregar
+        alQuitar = {}
+        alPreferirPausa = {}
+        _nombre = State(initialValue: "")
+        _momento = State(initialValue: momento)
+        _espera = State(initialValue: 0)
+        _otraEspera = State(initialValue: false)
+        _ritmo = State(initialValue: .diario)
+        _dias = State(initialValue: [hoy.diaDeSemana])
+    }
+
+    init(
+        cambiar actividad: Actividad,
+        ancla: Actividad?,
+        hoy: Dia,
+        alQuitar: @escaping () -> Void,
+        alPreferirPausa: @escaping () -> Void
+    ) {
+        self.hoy = hoy
+        editada = actividad
+        alAgregar = { _, _ in }
+        self.alQuitar = alQuitar
+        self.alPreferirPausa = alPreferirPausa
+        let diario = actividad.dias.count == DiaDeSemana.allCases.count
+        _nombre = State(initialValue: actividad.nombre)
+        _iconoElegido = State(initialValue: actividad.iconoElegido)
+        _momento = State(initialValue: actividad.momento)
+        _idDelAncla = State(initialValue: ancla?.id)
+        _espera = State(initialValue: actividad.espera ?? 0)
+        _otraEspera = State(initialValue: !Self.esperas.contains(actividad.espera ?? 0))
+        _ritmo = State(initialValue: !actividad.esHabito ? .soloHoy : diario ? .diario : .algunosDias)
+        _dias = State(initialValue: diario ? [hoy.diaDeSemana] : Set(actividad.dias.compactMap(DiaDeSemana.init)))
+    }
+
+    private var frecuencia: Frecuencia {
+        switch ritmo {
+        case .diario: .diario
+        case .algunosDias: .algunosDias(dias)
+        case .soloHoy: .soloHoy
+        }
+    }
+
+    private var icono: Icono { iconoElegido ?? .sugerido(para: nombre) }
+
+    private static let esperas = [0, 30, 60, 120]
+
+    private var ancla: Actividad? { actividades.first { $0.id == idDelAncla } }
+
+    private var anclas: [Actividad] {
+        actividades.filter { $0.momento == momento && $0.esHabito && $0.id != editada?.id && ($0.pausa(en: hoy) == nil || $0.id == idDelAncla) }
+    }
+
+    private var lista: Bool {
+        !nombre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (ritmo != .algunosDias || !dias.isEmpty)
+    }
+
+    /// Si hay algo que se perdería al cerrar.
+    private var cambio: Bool {
+        guard let editada else { return !nombre.isEmpty || iconoElegido != nil }
+        // La de antes puede ya no existir.
+        let anclaDeAntes = actividades.first { $0.id == editada.despuesDe }?.id
+        let antes = Set(editada.dias.compactMap(DiaDeSemana.init))
+        return nombre != editada.nombre || iconoElegido != editada.iconoElegido || momento != editada.momento || idDelAncla != anclaDeAntes
+            || espera != editada.espera ?? 0
+            || (ritmo == .diario ? Set(DiaDeSemana.allCases) : dias) != antes
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    campoNombre
+                    pregunta("¿En qué momento?") {
+                        Selector(titulo: "¿En qué momento?", valor: $momento, opciones: Momento.allCases.map { ($0, $0.nombre) })
+                    }
+                    // Lo de «Solo por hoy» no se repite ni se apoya en nada.
+                    if editada?.esHabito != false {
+                        if !anclas.isEmpty { campoAncla }
+                        if let ancla, ritmo != .soloHoy { campoEspera(ancla) }
+                        campoRitmo
+                    }
+                }
+                .padding(.horizontal, Tema.margen)
+                .padding(.vertical, 14)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+            .alPie {
+                VStack(spacing: 6) {
+                    // Con el teclado abierto no hace falta y quitaría lugar.
+                    if editada != nil, !escribiendo {
+                        BotonDeTexto("Eliminar actividad", color: Tema.peligro) { quitando = true }
+                    }
+                    BotonDeVidrio(editada == nil ? "Agregar a mi día" : "Guardar cambios", accion: guardar)
+                        .disabled(!lista)
+                }
+            }
+            .foregroundStyle(Tema.tinta)
+            .background(Tema.fondo.ignoresSafeArea())
+            .navigationTitle(editada == nil ? "Nueva actividad" : "Editar actividad")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { BotonDeCerrar { cerrar() } }
+            }
+        }
+        // Deslizar hacia abajo no debe perder lo que ya se escribió.
+        .interactiveDismissDisabled(cambio)
+        .onChange(of: momento) { idDelAncla = nil }
+        .onChange(of: idDelAncla) { if idDelAncla == nil { espera = 0; otraEspera = false } }
+        .onChange(of: espera) { if espera > 0 { Task { _ = await PermisoDeAvisos.comun.pedir() } } }
+        .onChange(of: ritmo) { if ritmo == .soloHoy { idDelAncla = nil } }
+        .sheet(isPresented: $quitando) {
+            if let editada {
+                QuitarView(actividad: editada, hoy: hoy, quitar: alQuitar, pausar: alPreferirPausa)
+            }
+        }
+        .alert("No se pudo guardar", isPresented: $fallo) {} message: {
+            Text("Inténtalo de nuevo.")
+        }
+    }
+
+    private var campoNombre: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            etiqueta("¿Qué quieres hacer?")
+            HStack(spacing: 12) {
+                botonDelIcono
+                TextField("Regar las plantas", text: $nombre, prompt: Text("Regar las plantas").foregroundStyle(Tema.apagado))
+                    .texto(22, .semibold)
+                    .focused($escribiendo)
+                    .submitLabel(.done)
+                    .tint(Tema.hecho)
+                    .frame(minHeight: 56)
+                    .accessibilityLabel("¿Qué quieres hacer?")
+            }
+            .padding(.vertical, 8)
+            Rectangle().frame(height: 2)
+            Text(iconoElegido == nil ? "Icono sugerido por el nombre. Puedes cambiarlo." : "Este icono lo elegiste tú.")
+                .texto(13)
+                .foregroundStyle(Tema.secundario)
+                .padding(.top, 8)
+            if eligiendoIcono { iconos.padding(.top, 10) }
+        }
+    }
+
+    private var botonDelIcono: some View {
+        Button {
+            // El teclado taparía los iconos.
+            escribiendo = false
+            withAnimation(.smooth(duration: 0.25)) { eligiendoIcono.toggle() }
+        } label: {
+            DibujoDeIcono(icono, 30)
+                .frame(minWidth: 52, minHeight: 52)
+                .foregroundStyle(Tema.sobreHecho)
+                .background(Tema.hecho, in: .rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Cambiar el icono")
+        .accessibilityValue(icono.nombre)
+    }
+
+    private var iconos: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], spacing: 6) {
+            ForEach(Icono.allCases) { opcion in
+                Button { iconoElegido = opcion } label: {
+                    DibujoDeIcono(opcion, 26)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundStyle(opcion == icono ? Tema.fondo : Tema.tinta)
+                        .background(opcion == icono ? Tema.tinta : .clear, in: .rect(cornerRadius: 16))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(opcion.nombre)
+                .accessibilityAddTraits(opcion == icono ? .isSelected : [])
+            }
+        }
+        .padding(10)
+        .background(Tema.superficie, in: .rect(cornerRadius: 26))
+    }
+
+    private var campoAncla: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                etiqueta("¿Después de qué?")
+                if editada == nil {
+                    Text("Sin hora: se apoya en algo que ya haces.")
+                        .texto(13)
+                        .foregroundStyle(Tema.secundario)
+                }
+            }
+            Renglones {
+                ForEach(anclas) { a in
+                    Opcion(titulo: a.nombre, elegida: a.id == idDelAncla) {
+                        withAnimation(.smooth(duration: 0.25)) { idDelAncla = a.id == idDelAncla ? nil : a.id }
+                    }
+                }
+            }
+        }
+        // Lo de «Solo hoy» va aparte, abajo de los hábitos: ahí no se apoya en nada.
+        .disabled(ritmo == .soloHoy)
+        .opacity(ritmo == .soloHoy ? 0.35 : 1)
+    }
+
+    private func campoEspera(_ ancla: Actividad) -> some View {
+        pregunta("¿Te aviso después?") {
+            Selector(
+                titulo: "¿Te aviso después?",
+                valor: Binding { otraEspera ? -1 : espera } set: { elegida in
+                    withAnimation(.smooth(duration: 0.25)) {
+                        otraEspera = elegida < 0
+                        espera = elegida < 0 ? 90 : elegida
+                    }
+                },
+                opciones: Self.esperas.map { ($0, $0 == 0 ? "No" : Espera.tiempo($0)) } + [(-1, "Otro")]
+            )
+            if otraEspera { ruedaDeEspera }
+            if espera > 0, PermisoDeAvisos.comun.estado == .no {
+                Button { abrir(URL(string: UIApplication.openNotificationSettingsURLString)!) } label: {
+                    Text("El iPhone no deja avisar a Sereno. \(Text("Abrir Ajustes").foregroundStyle(Tema.enlace).fontWeight(.semibold))")
+                        .texto(13)
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(Tema.secundario)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text(
+                    espera == 0
+                        ? "Sin aviso: solo queda después de \(ancla.nombre) en tu lista."
+                        : "Cuando marques \(ancla.nombre), espero \(Espera.tiempo(espera)) y te aviso. Si ya está hecho, no llega nada."
+                )
+                .texto(13)
+                .foregroundStyle(Tema.secundario)
+            }
+        }
+    }
+
+    private var ruedaDeEspera: some View {
+        // Nunca queda en cero: para eso está «No».
+        HStack(spacing: 0) {
+            Picker("Horas", selection: Binding { espera / 60 } set: { espera = max($0 * 60 + espera % 60, 5) }) {
+                ForEach(0..<9) { Text("\($0) h").tag($0) }
+            }
+            Picker("Minutos", selection: Binding { espera % 60 } set: { espera = max(espera / 60 * 60 + $0, 5) }) {
+                ForEach(Array(stride(from: 0, to: 60, by: 5)), id: \.self) { Text("\($0) min").tag($0) }
+            }
+        }
+        .pickerStyle(.wheel)
+        .frame(height: 140)
+        .clipped()
+    }
+
+    private var campoRitmo: some View {
+        pregunta("¿Cada cuánto?") {
+            Selector(
+                titulo: "¿Cada cuánto?",
+                valor: $ritmo.animation(.smooth(duration: 0.25)),
+                opciones: (editada == nil ? Ritmo.allCases : [.diario, .algunosDias]).map { ($0, $0.rawValue) }
+            )
+            if ritmo == .algunosDias {
+                HStack(spacing: 0) {
+                    ForEach(DiaDeSemana.allCases) { d in
+                        if d != .lunes { Spacer(minLength: 0) }
+                        diaBoton(d)
+                    }
+                }
+                if let proximo {
+                    Text("Aparecerá el \(proximo.nombre).")
+                        .texto(13)
+                        .foregroundStyle(Tema.secundario)
+                }
+            }
+        }
+    }
+
+    /// El primer día en que se verá, si no es hoy.
+    private var proximo: DiaDeSemana? {
+        guard !dias.isEmpty, !dias.contains(hoy.diaDeSemana) else { return nil }
+        return (1...6).map { hoy.sumando($0).diaDeSemana }.first(where: dias.contains)
+    }
+
+    private func diaBoton(_ d: DiaDeSemana) -> some View {
+        let elegido = dias.contains(d)
+        return Button {
+            if elegido { dias.remove(d) } else { dias.insert(d) }
+        } label: {
+            Text(d.inicial)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .foregroundStyle(elegido ? Tema.fondo : Tema.tinta)
+                .background(elegido ? Tema.tinta : Tema.superficie, in: .circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(d.nombre.conMayuscula)
+        .accessibilityAddTraits(elegido ? .isSelected : [])
+    }
+
+    private func etiqueta(_ texto: String) -> some View {
+        Text(texto)
+            .texto(13, .semibold)
+            .foregroundStyle(Tema.secundario)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func pregunta(_ texto: String, @ViewBuilder _ contenido: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            etiqueta(texto)
+            contenido()
+        }
+    }
+
+    private func guardar() {
+        let diario = Diario(contexto: contexto)
+        do {
+            if let editada {
+                try diario.cambiar(
+                    editada, nombre: nombre, icono: iconoElegido, momento: momento,
+                    dias: ritmo == .diario ? Set(DiaDeSemana.allCases) : dias, despuesDe: ancla,
+                    espera: espera > 0 ? espera : nil
+                )
+            } else {
+                let nueva = try diario.agregar(
+                    nombre, icono: iconoElegido, momento: momento, frecuencia: frecuencia,
+                    despuesDe: ancla, espera: espera > 0 ? espera : nil, hoy: hoy
+                )
+                alAgregar(nueva.nombre, momento)
+            }
+            cerrar()
+        } catch {
+            fallo = true
+        }
+    }
+}
+
+#if DEBUG
+#Preview {
+    FormularioView(nuevaEn: .manana, hoy: .hoy()) { _, _ in }
+        .modelContainer(try! Demostracion.contenedor())
+}
+#endif

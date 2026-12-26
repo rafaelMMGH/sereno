@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "objeto-caminar.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -1,0 +1,144 @@
+import SwiftUI
+
+/// El botón que lleva a los avisos, prende el clima y cambia el tema.
+/// Elegir un tema no cierra el panel: el cambio se ve detrás.
+struct BotonDeAjustes: View {
+    let alAbrirAvisos: () -> Void
+
+    @Environment(\.openURL) private var abrirEnlace
+    @Environment(\.sobreLaNoche) private var sobreLaNoche
+    @AppStorage(Apariencia.clave) private var apariencia = Apariencia.sistema
+    @State private var eligiendo = false
+    /// Mientras un panel se cierra, el sistema descarta que se vuelva a abrir. Se abre en cuanto termina.
+    @State private var porAbrir = false
+    @State private var visible = false
+    /// Los avisos esperan a que este panel se cierre.
+    @State private var vaAAvisos = false
+
+    var body: some View {
+        Button(action: abrir) { Image(systemName: "gearshape").font(.system(size: 17, weight: .medium)) }
+            .accessibilityLabel("Avisos, cielo y tema")
+            .popover(isPresented: $eligiendo) {
+                opciones
+                    .presentationCompactAdaptation(.popover)
+                    .preferredColorScheme(sobreLaNoche ? .dark : nil)
+                    .onAppear {
+                        visible = true
+                        porAbrir = false
+                    }
+                    .onDisappear {
+                        visible = false
+                        if vaAAvisos {
+                            vaAAvisos = false
+                            porAbrir = false
+                            alAbrirAvisos()
+                        } else {
+                            reabrir()
+                        }
+                    }
+            }
+            .onChange(of: eligiendo) { reabrir() }
+    }
+
+    private func abrir() {
+        porAbrir = true
+        eligiendo = true
+    }
+
+    /// Según cómo se cierre, el sistema avisa primero que desapareció o que ya no se elige: hay que esperar a los dos.
+    private func reabrir() {
+        if porAbrir, !visible, !eligiendo { abrir() }
+    }
+
+    private var opciones: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            avisos
+            Divider()
+            encabezado("Cielo")
+            clima
+            Divider()
+            encabezado("Tema")
+            Selector(titulo: "Tema", valor: $apariencia, opciones: Apariencia.allCases.map { ($0, $0.nombre) })
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 18)
+        .frame(width: 306)
+        .foregroundStyle(Tema.tinta)
+    }
+
+    private func encabezado(_ texto: String) -> some View {
+        Text(texto)
+            .font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var clima: some View {
+        let clima = ClimaDeTuZona.comun
+        let sinPermiso = clima.prendido && clima.permiso == .no
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Con el clima de tu zona", isOn: Binding { clima.prendido } set: { clima.prender($0) })
+                .font(.system(size: 17))
+                .tint(Tema.hecho)
+                .frame(minHeight: 44)
+            Text(sinPermiso ? "Sin permiso de ubicación. El cielo usa el dibujo de cada etapa." : "Usa tu ubicación aproximada, solo cuando abres Hoy.")
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+            // Open-Meteo pide su crédito con un enlace.
+            Button { abrirEnlace(sinPermiso ? URL(string: UIApplication.openSettingsURLString)! : OpenMeteo.sitio) } label: {
+                Text(sinPermiso ? "Abrir Ajustes" : "Datos del clima: Open-Meteo.com")
+                    .font(.system(size: 13, weight: sinPermiso ? .semibold : .regular))
+                    .underline(!sinPermiso)
+                    .foregroundStyle(Tema.enlace)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isLink)
+            .padding(.vertical, -6)
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, -8)
+    }
+
+    private var avisos: some View {
+        let ajustes = AjustesDeAvisos.guardados
+        let prendidos = PermisoDeAvisos.comun.estado == .si ? Momento.allCases.filter(ajustes.prendidos.contains) : []
+        let horas = prendidos.map { momento in
+            let hora = ajustes.hora(momento)
+            return Dia.hoy().fecha(hora: hora.hora, minuto: hora.minuto).formatted(date: .omitted, time: .shortened)
+        }
+        return Button {
+            vaAAvisos = true
+            eligiendo = false
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "bell").font(.system(size: 18))
+                Text("Avisos").font(.system(size: 17)).fixedSize()
+                Spacer(minLength: 0)
+                Group {
+                    if prendidos.isEmpty {
+                        Text("Apagados")
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            Text(Self.lista(horas)).lineLimit(1).fixedSize()
+                            Text(prendidos.count == 1 ? "1 al día" : "\(prendidos.count) al día")
+                        }
+                    }
+                }
+                .font(.system(size: 15))
+                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
+            }
+            .padding(.horizontal, 6)
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static func lista(_ textos: [String]) -> String {
+        textos.formatted(.list(type: .and).locale(Locale(identifier: "es_MX")))
+    }
+}
