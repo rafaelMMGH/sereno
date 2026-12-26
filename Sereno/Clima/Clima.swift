@@ -38,7 +38,8 @@ enum Clima: String, CaseIterable, Codable, Sendable {
 enum OpenMeteo {
     static let sitio = URL(string: "https://open-meteo.com/")!
 
-    /// Solo se le dice la zona, redondeada a unos 11 kilómetros.
+    /// Solo se le dice la zona, redondeada a unos 11 kilómetros. Puede quedar hasta 90 días en sus registros:
+    /// por eso `PrivacyInfo.xcprivacy` declara la ubicación aproximada, sin identidad ni seguimiento.
     static func consulta(_ lugar: Lugar) -> URL {
         var partes = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         partes.queryItems = [
